@@ -72,9 +72,10 @@ export const WELT_SPECS = {
     film: asset("doom.jpg"),
     fokus: { x: 0.489, y: 0.346 },
     // Hoehe der Maske im Bild (Stirn bis Kinn, Anteil der Bildhoehe) und wie gross sie auf dem eigenen Gesicht sitzt
-    // (1 = genau Stirn bis Kinn; etwas mehr, weil Maske und Kapuze den Kopf umschliessen).
+    // (1 = genau Stirn bis Kinn). Unter 1, weil Kapuze, Schultern und Ruestung der Figur viel breiter sind als ein Mensch:
+    // mit 1 wirkt sie im Verhaeltnis zum eigenen Koerper zu gross.
     maskeHoehe: 0.227,
-    kopfMass: 1.12,
+    kopfMass: 0.84,
   },
 };
 
@@ -894,6 +895,9 @@ export class GraspMarvelFx {
     const mapped = hands.map((lm) => lm.map((p) => ({ x: dx + (1 - p.x) * dw, y: dy + p.y * dh, z: p.z || 0 })));
 
     // 1. Handflaechen-Gimmicks pro Hand (Repulsor / Mandala)
+    // Waren die Haende laenger als eine gute Sekunde weg, beginnt die Vorfuehrung von vorn (Siegel wieder ungeweckt)
+    if (now - (this._handZuletzt ?? now) > 1200) this._siegelScharf = [];
+    this._handZuletzt = now;
     for (let i = 0; i < mapped.length; i++) {
       const pts = mapped[i];
       const m = metricsList?.[i];
@@ -908,7 +912,11 @@ export class GraspMarvelFx {
       const griff = Math.hypot(pts[4].x - pts[8].x, pts[4].y - pts[8].y) / handScale; // Daumen- zu Zeigefingerspitze, in Handlaengen
       const keinGriff = clamp((griff - 0.3) / 0.3, 0, 1);
       const dreiOffen = clamp((ho.drei - 0.2) / 0.3, 0, 1);
-      const roh = opts.portalQuad ? 0 : ho.offen * keinGriff * dreiOffen;
+      // Das Siegel muss erst geweckt werden: eine offene Hand allein zeigt nichts. Erst die Faust macht die Hand scharf,
+      // beim Oeffnen waechst das Siegel dann heraus. Scharf bleibt sie, bis die Haende das Bild verlassen.
+      if (!this._siegelScharf) this._siegelScharf = [];
+      if (ho.offen < 0.16) this._siegelScharf[i] = true;
+      const roh = opts.portalQuad || !this._siegelScharf[i] ? 0 : ho.offen * keinGriff * dreiOffen;
       if (!this._siegel) this._siegel = [];
       const alt = this._siegel[i] ?? roh;
       // Ist das Fenster offen, ist das Siegel sofort weg (kein Nachleuchten neben dem Rahmen)

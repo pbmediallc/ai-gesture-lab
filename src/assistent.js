@@ -30,9 +30,9 @@ const SCHRITTE = [
   {
     id: "runen",
     kurz: "RUNEN",
-    titel: "Öffne und schließe die Hand",
-    text: "Auf der offenen Handfläche liegt ein Runen-Siegel. Je weiter du die Finger öffnest, desto größer wird es. Schließt du die Hand, verlischt es.",
-    tun: "Hand weit öffnen, zur Faust schließen, wieder öffnen.",
+    titel: "Faust machen, dann öffnen",
+    text: "Eine offene Hand allein zeigt noch nichts. Mach eine Faust und öffne sie: Aus der Handfläche wächst ein Runen-Siegel. Je weiter die Finger offen sind, desto größer wird es. Schließt du die Hand, verlischt es.",
+    tun: "Hand zeigen, zur Faust schließen, weit öffnen.",
   },
   {
     id: "fenster",
@@ -387,7 +387,7 @@ export class Assistent {
       if (M.phase === 0 && offen > 0.72) M.phase = 1;
       else if (M.phase === 1 && offen < 0.22 && hands.length) M.phase = 2;
       else if (M.phase === 2 && offen > 0.72) { M.phase = 3; this._geschafft("runen"); }
-      name = ["ÖFFNEN", "SCHLIESSEN", "WIEDER ÖFFNEN", "GESCHAFFT"][M.phase];
+      name = ["HAND ZEIGEN", "FAUST MACHEN", "JETZT ÖFFNEN", "GESCHAFFT"][M.phase];
       wert = `${Math.round(offen * 100)} %`;
       balken = offen;
     } else if (s.id === "fenster") {

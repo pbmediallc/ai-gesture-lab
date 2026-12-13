@@ -44,9 +44,9 @@ Beim ersten Start führt dich der Assistent in sechs Schritten ins Studio: Kamer
 
 | Geste | Was passiert |
 |---|---|
-| **Offene Hand** | Ein Runen-Siegel liegt auf der Handfläche. Je weiter die Finger offen sind, desto größer wird es. Schließt du die Hand, verlischt es. |
+| **Faust, dann öffnen** | Eine offene Hand allein zeigt noch nichts. Erst die Faust weckt das Siegel: Beim Öffnen wächst es aus der Handfläche. Je weiter die Finger offen sind, desto größer wird es. Schließt du die Hand, verlischt es. |
 | **Handgelenk drehen** | Das Siegel dreht sich mit. Kippst du die Handfläche weg, kippt es. |
-| **Zwei Ecken** (Daumen und Zeigefinger beider Hände gestreckt, die anderen drei Finger eingerollt) | Zwischen den Händen geht ein Fenster auf. Seine Lage und Neigung geben die Finger vor, auseinanderziehen macht es größer. Öffnest du eine Hand, schließt es sich. |
+| **Zwei Griffe oder zwei Ecken** (an beiden Händen Daumen und Zeigefinger zusammen, oder als Ecke gestreckt, die anderen drei Finger eingerollt) | Zwischen den Händen geht ein Fenster auf. Die vier Fingerspitzen sind seine Ecken: Hände auseinander macht es breiter, Daumen und Zeigefinger auseinander höher. Öffnest du eine Hand flach, schließt es sich. |
 | **Pinch** (Daumen und Zeigefinger kurz zusammen) | Klick: Kacheln treffen, Karten greifen, den Arc Core packen. |
 | **Pinch halten und ziehen** | Regler schieben, Karten und den Arc Core bewegen, im Bereich Sigil in die Luft zeichnen. |
 | **Pinch mit beiden Händen** | Zoomen und drehen (Arc Core), Plasma-Band zwischen den Händen. |
