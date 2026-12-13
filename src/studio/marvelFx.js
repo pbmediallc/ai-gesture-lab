@@ -248,6 +248,12 @@ export class GraspMarvelFx {
     this.sfx = new GraspSfx();
   }
 
+  /** Alle Siegel wieder schlafen legen (RESET im Studio). */
+  siegelRuhe() {
+    this._spuren = [];
+    this._siegel = [];
+  }
+
   preload() {
     if (typeof Image === "undefined") return;
     for (const key of Object.keys(MASK_SPECS)) {
@@ -998,8 +1004,16 @@ export class GraspMarvelFx {
       spur.x = palmX; spur.y = palmY; spur.t = now;
       const zugewandt = Math.hypot(pts[17].x - pts[5].x, pts[17].y - pts[5].y) / (handScale * 0.72) > 0.7;
       const faust = ho.zeige < 0.22 && ho.drei < 0.16 && zugewandt;
-      if (faust) { if (!spur.faustSeit) spur.faustSeit = now; if (now - spur.faustSeit > 280) spur.faustBis = now; }
-      else spur.faustSeit = 0;
+      if (faust) {
+        if (!spur.faustSeit) spur.faustSeit = now;
+        const gehalten = now - spur.faustSeit;
+        // Lange Faust (gut eine Sekunde) legt ein gewecktes Siegel wieder schlafen; es bleibt aus, auch wenn die Hand aufgeht.
+        if (spur.scharf && gehalten > 1100) { spur.scharf = false; spur.ruhe = true; spur.faustBis = 0; }
+        else if (!spur.ruhe && gehalten > 280) spur.faustBis = now;
+      } else {
+        spur.faustSeit = 0;
+        spur.ruhe = false;
+      }
       if (!spur.scharf && spur.faustBis) {
         if (now - spur.faustBis > 1800) spur.faustBis = 0; // Faust ohne Oeffnen: verfaellt
         else if (ho.offen > 0.45 && zugewandt) spur.scharf = true;

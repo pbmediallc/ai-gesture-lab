@@ -511,6 +511,9 @@ export class GraspStudio {
     this._portalDrawNow = null;
     this._visorTarget = 1;
     this._visorProgress = 1;
+    this._marvelFx.siegelRuhe();
+    this._griff = [false, false];
+    this._rahmenBereitBis = 0;
     this._pushFeed("LABOR ZURÜCKGESETZT");
   }
 
@@ -1291,7 +1294,10 @@ export class GraspStudio {
       this._poseHalt = livePose;
       this._poseHaltAt = now;
     }
-    const facePose = livePose || (this._poseHalt && now - this._poseHaltAt < 900 ? this._poseHalt : null);
+    // Sind Haende im Bild, verdecken sie oft das Gesicht: dann gilt die letzte gesehene Kopflage weiter (bis zu 30 s),
+    // damit die Figur im Fenster auf dem Koerper stehen bleibt. Ohne Haende nur kurz (sonst klebt eine Maske im Leeren).
+    const haendeDa = (this._lastFrame?.hands || []).length > 0 || (this._lastHandsCache && now - this._lastHandsAt < 400);
+    const facePose = livePose || (this._poseHalt && now - this._poseHaltAt < (haendeDa ? 30000 : 900) ? this._poseHalt : null);
     this._lastFacePose = facePose;
     const themeTone = document.body.classList.contains("theme-gold")
       ? "gold"
