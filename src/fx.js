@@ -93,6 +93,14 @@ export class GestureFx {
     this.siegelPx = [];
   }
 
+  /** Andere Welt ins Fenster setzen: { bild, fokus }. */
+  setzeWelt({ bild, fokus }) {
+    this._bildQuelle = bild;
+    this._fokus = fokus || this._fokus;
+    this._filmPos = null;
+    this.ladeBild(bild);
+  }
+
   /** Bild fuer das Fenster laden (eigene Datei unter assets/portal.jpg ablegen oder hier eine andere Adresse setzen). */
   ladeBild(quelle = this._bildQuelle) {
     const img = new Image();

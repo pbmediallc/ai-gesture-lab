@@ -24,8 +24,9 @@ Beim ersten Start lädt die Seite die Hand-Erkennung (MediaPipe) aus dem Netz, d
 
 | Taste | Wirkung |
 |---|---|
-| 1 | Fenster zeigt das Bild `assets/portal.jpg` |
+| 1 | Fenster zeigt Doom (`assets/doom.jpg`) |
 | 2 | Fenster zeigt dich selbst als Hologramm |
+| 3 | Fenster zeigt den Thronsaal (`assets/thronsaal.jpg`) |
 | T | Code-Terminal ein und aus |
 | G | Farbwelt Blau oder Gold |
 | R | Aufnahme starten und stoppen (speichert ein Video) |
@@ -33,7 +34,7 @@ Beim ersten Start lädt die Seite die Hand-Erkennung (MediaPipe) aus dem Netz, d
 
 ## Eigene Welt im Fenster
 
-Leg ein eigenes Bild als `assets/portal.jpg` ab (Querformat, etwa 1920 Pixel breit). In `src/main.js` stellst du mit `fokus` ein, auf welchen Punkt des Bildes das Fenster schaut (`x` und `y` als Anteil von 0 bis 1).
+Leg ein eigenes Bild in `assets/` ab (Querformat, etwa 1920 Pixel breit) und trag es in `src/main.js` unter `WELTEN` ein. Mit `fokus` stellst du ein, auf welchen Punkt des Bildes das Fenster schaut (`x` und `y` als Anteil von 0 bis 1).
 
 ## Aufbau
 

@@ -12,9 +12,14 @@ const cv = document.getElementById("bild");
 const ctx = cv.getContext("2d");
 const meldung = document.getElementById("meldung");
 
-const fx = new GestureFx({ bild: "assets/portal.jpg", fokus: { x: 0.5, y: 0.42 } });
+// Die Welten im Fenster: Bild und der Punkt, auf den das Fenster schaut (Anteile 0…1).
+const WELTEN = {
+  doom: { bild: "assets/doom.jpg", fokus: { x: 0.489, y: 0.346 }, name: "Doom" },
+  thronsaal: { bild: "assets/thronsaal.jpg", fokus: { x: 0.5, y: 0.42 }, name: "Thronsaal" },
+};
+const fx = new GestureFx(WELTEN.doom);
 const terminal = new Terminal();
-const stand = { welt: "bild", terminal: false, gold: false, fensterOffen: false, fps: 0 };
+const stand = { welt: "doom", terminal: false, gold: false, fensterOffen: false, fps: 0 };
 let haende = null;
 let letzteZeit = 0;
 let rekorder = null;
@@ -64,7 +69,7 @@ function bild(jetzt) {
   // 2. Entweder Fenster oder Siegel
   stand.fensterOffen = eckenGeste(hands);
   const rahmen = stand.fensterOffen ? fx.fensterRahmen(hands, w, h, cover) : null;
-  if (rahmen) fx.zeichneFenster(ctx, rahmen, video, w, h, jetzt, { welt: stand.welt, ton: stand.gold ? "gold" : "blau" });
+  if (rahmen) fx.zeichneFenster(ctx, rahmen, video, w, h, jetzt, { welt: stand.welt === "hologramm" ? "hologramm" : "bild", ton: stand.gold ? "gold" : "blau" });
   fx.zeichneSiegel(ctx, hands, w, h, jetzt, { fensterOffen: !!rahmen, coverRect: cover });
 
   // 3. Code-Terminal mit den echten Werten dieses Bildes
@@ -75,7 +80,7 @@ function bild(jetzt) {
       offen: hands.map((lm) => handOffenheit(lm).offen),
       siegelPx: fx.siegelPx,
       fenster: !!rahmen,
-      maske: stand.welt === "bild" ? "Portal" : "Hologramm",
+      maske: WELTEN[stand.welt]?.name || "Hologramm",
       fps: stand.fps,
       gold: stand.gold,
     });
@@ -83,13 +88,16 @@ function bild(jetzt) {
 }
 
 function taste(k) {
-  if (k === "1") stand.welt = "bild";
-  else if (k === "2") stand.welt = "hologramm";
+  if (k === "1" || k === "3") {
+    stand.welt = k === "1" ? "doom" : "thronsaal";
+    fx.setzeWelt(WELTEN[stand.welt]);
+  } else if (k === "2") stand.welt = "hologramm";
   else if (k === "t") stand.terminal = !stand.terminal;
   else if (k === "g") { stand.gold = !stand.gold; document.body.classList.toggle("gold", stand.gold); }
   else if (k === "h") document.body.classList.toggle("ruhig");
   else if (k === "r") aufnahme();
-  document.querySelector('[data-t="1"]').classList.toggle("an", stand.welt === "bild");
+  document.querySelector('[data-t="1"]').classList.toggle("an", stand.welt === "doom");
+  document.querySelector('[data-t="3"]').classList.toggle("an", stand.welt === "thronsaal");
   document.querySelector('[data-t="2"]').classList.toggle("an", stand.welt === "hologramm");
   document.querySelector('[data-t="t"]').classList.toggle("an", stand.terminal);
   document.querySelector('[data-t="g"]').classList.toggle("an", stand.gold);
