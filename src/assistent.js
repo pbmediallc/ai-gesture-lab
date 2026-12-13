@@ -38,8 +38,8 @@ const SCHRITTE = [
     id: "fenster",
     kurz: "FENSTER",
     titel: "Zieh ein Fenster auf",
-    text: "Forme mit beiden Händen eine Ecke: Daumen und Zeigefinger gestreckt, die anderen drei Finger eingerollt. Zwischen deinen Händen geht ein Fenster auf.",
-    tun: "Beide Ecken zeigen und die Hände schräg auseinanderziehen.",
+    text: "Setz mit beiden Händen an: Daumen und Zeigefinger zusammen (Pinch) oder als Ecke gestreckt, die anderen drei Finger eingerollt. Zwischen deinen Händen geht ein Fenster auf, die vier Fingerspitzen sind seine Ecken.",
+    tun: "Mit beiden Händen ansetzen, auseinanderziehen, Daumen und Zeigefinger öffnen.",
   },
   {
     id: "drehen",
@@ -394,8 +394,10 @@ export class Assistent {
       let geste = false;
       if (hands.length >= 2) {
         const a = handOffenheit(hands[0]), b = handOffenheit(hands[1]);
-        const eingerollt = Math.max(a.drei, b.drei);
-        geste = M.rahmen ? eingerollt < 0.62 : eingerollt < 0.42 && a.zeige > 0.5 && b.zeige > 0.5;
+        const f = this._frame || {};
+        const griffA = !!f.metrics && f.metrics.pinch < 0.42, griffB = !!f.secondary && f.secondary.pinch < 0.42;
+        const eckeA = a.drei < 0.45 && a.zeige > 0.45, eckeB = b.drei < 0.45 && b.zeige > 0.45;
+        geste = M.rahmen ? (griffA || a.drei < 0.7) && (griffB || b.drei < 0.7) : (griffA || eckeA) && (griffB || eckeB);
       }
       M.rahmen = geste;
       if (geste && M.span > 0) {

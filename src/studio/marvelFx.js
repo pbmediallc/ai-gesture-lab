@@ -452,11 +452,9 @@ export class GraspMarvelFx {
   }
 
   /**
-   * Der Rahmen zwischen beiden Haenden, wie in der Reel-Vorlage: ein GEDREHTES Rechteck, dessen Lage und Neigung
-   * die Haende vorgeben. Jede Hand bildet mit Daumen und Zeigefinger eine Ecke; die Kanten laufen entlang der Finger.
-   * Es ist das kleinste Rechteck in dieser Neigung, das beide Hand-Ecken und alle vier Fingerspitzen fasst. Dadurch
-   * funktioniert es bei gegenueberliegenden Ecken (eine Hand unten, eine oben), nebeneinander und ueberkreuzt gleich gut
-   * und klappt beim Kreuzen der Haende nicht um.
+   * Der Rahmen zwischen beiden Haenden: die vier Fingerspitzen (Daumen und Zeigefinger jeder Hand) SIND die vier Ecken.
+   * Haende auseinander = breiter, Daumen und Zeigefinger auseinander = hoeher. Nichts wird gedreht oder begradigt.
+   * Die Ecken werden rund um ihre Mitte sortiert, deshalb klappt der Rahmen beim Ueberkreuzen der Haende nicht um.
    */
   computeHandPortalQuad(hands, w, h, coverRect = null) {
     if (!Array.isArray(hands) || hands.length < 2) return null;
@@ -469,53 +467,25 @@ export class GraspMarvelFx {
     const dh = coverRect ? coverRect.dh : h;
     const toPt = (lm) => ({ x: dx + (1 - lm.x) * dw, y: dy + lm.y * dh });
 
-    const punkte = [];
-    let sx = 0, sy = 0;
-    for (const hand of [hA, hB]) {
-      const ecke = toPt({ x: (hand[2].x + hand[5].x) / 2, y: (hand[2].y + hand[5].y) / 2 }); // Beuge zwischen Daumen und Zeigefinger
-      const daumen = toPt(hand[4]);
-      const zeige = toPt(hand[8]);
-      punkte.push(ecke, daumen, zeige);
-      // Neigung der Kanten aus den Fingern: Achsen zaehlen ohne Richtung und ohne oben/seitlich (Winkel mal vier)
-      for (const [p, gewicht] of [[zeige, 1], [daumen, 0.3]]) {
-        const ax = p.x - ecke.x, ay = p.y - ecke.y;
-        const len = Math.hypot(ax, ay);
-        if (len < 8) continue;
-        const wkl = Math.atan2(ay, ax) * 4;
-        sx += Math.cos(wkl) * len * gewicht;
-        sy += Math.sin(wkl) * len * gewicht;
+    const seiten = [hA, hB].map((hand) => [toPt(hand[8]), toPt(hand[4])]);
+    const mitte = (s) => ({ x: (s[0].x + s[1].x) * 0.5, y: (s[0].y + s[1].y) * 0.5 });
+    const mA = mitte(seiten[0]), mB = mitte(seiten[1]);
+    const span = Math.hypot(mB.x - mA.x, mB.y - mA.y);
+    if (span < 34) return null;
+    // Liegen Daumen und Zeigefinger einer Hand fast aufeinander (Pinch), bleibt dort ein feiner Schlitz quer zur
+    // Verbindung der Haende stehen. Daraus waechst das Fenster, sobald die Finger auseinandergehen.
+    const nx = -(mB.y - mA.y) / span, ny = (mB.x - mA.x) / span;
+    for (let i = 0; i < 2; i++) {
+      const [p, q] = seiten[i];
+      if (Math.hypot(q.x - p.x, q.y - p.y) < 20) {
+        const m = mitte(seiten[i]);
+        seiten[i] = [{ x: m.x - nx * 12, y: m.y - ny * 12 }, { x: m.x + nx * 12, y: m.y + ny * 12 }];
       }
     }
-    let theta = sx || sy ? Math.atan2(sy, sx) / 4 : 0;
-    // geglaettet (wieder ueber den vierfachen Winkel), damit der Rahmen nicht zittert
-    if (this._rahmenTheta != null) {
-      const a4 = this._rahmenTheta * 4, b4 = theta * 4;
-      const mx = Math.cos(a4) * 0.65 + Math.cos(b4) * 0.35;
-      const my = Math.sin(a4) * 0.65 + Math.sin(b4) * 0.35;
-      theta = Math.atan2(my, mx) / 4;
-    }
-    this._rahmenTheta = theta;
-    const ux = Math.cos(theta), uy = Math.sin(theta);
-    const vx = -uy, vy = ux;
-
-    let uMin = Infinity, uMax = -Infinity, vMin = Infinity, vMax = -Infinity;
-    for (const p of punkte) {
-      const u = p.x * ux + p.y * uy, v = p.x * vx + p.y * vy;
-      if (u < uMin) uMin = u;
-      if (u > uMax) uMax = u;
-      if (v < vMin) vMin = v;
-      if (v > vMax) vMax = v;
-    }
-    // Sehr schmal (Haende fast aufeinander): ein feiner Schlitz bleibt stehen, daraus waechst das Fenster
-    if (uMax - uMin < 24) { const m = (uMax + uMin) / 2; uMin = m - 12; uMax = m + 12; }
-    if (vMax - vMin < 24) { const m = (vMax + vMin) / 2; vMin = m - 12; vMax = m + 12; }
-    const span = Math.hypot(uMax - uMin, vMax - vMin);
-    if (span < 34) return null;
-
-    const P = (u, v) => ({ x: u * ux + v * vx, y: u * uy + v * vy });
-    // Reihenfolge wie bisher: oben-links, oben-rechts, unten-rechts, unten-links (nach Bildschirmlage sortiert)
-    const roh = [P(uMin, vMin), P(uMax, vMin), P(uMax, vMax), P(uMin, vMax)];
-    const cx = (roh[0].x + roh[2].x) / 2, cy = (roh[0].y + roh[2].y) / 2;
+    const roh = [...seiten[0], ...seiten[1]];
+    const cx = (roh[0].x + roh[1].x + roh[2].x + roh[3].x) * 0.25;
+    const cy = (roh[0].y + roh[1].y + roh[2].y + roh[3].y) * 0.25;
+    // Rund um die Mitte sortiert (im Uhrzeigersinn), Start oben links: nie verdreht, egal welche Hand wo ist
     const sortiert = roh.slice().sort((p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx));
     let start = 0, best = Infinity;
     for (let i = 0; i < 4; i++) { const wert = sortiert[i].x + sortiert[i].y; if (wert < best) { best = wert; start = i; } }
@@ -523,7 +493,7 @@ export class GraspMarvelFx {
 
     const minX = Math.min(...pts.map((p) => p.x)), maxX = Math.max(...pts.map((p) => p.x));
     const minY = Math.min(...pts.map((p) => p.y)), maxY = Math.max(...pts.map((p) => p.y));
-    return { pts, bounds: { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY }, cx, cy, span, winkel: theta };
+    return { pts, bounds: { minX, minY, maxX, maxY, w: maxX - minX, h: maxY - minY }, cx, cy, span, winkel: Math.atan2(mB.y - mA.y, mB.x - mA.x) };
   }
 
   /**
@@ -933,10 +903,16 @@ export class GraspMarvelFx {
       const handScale = Math.max(28, Math.hypot(pts[9].x - pts[0].x, pts[9].y - pts[0].y));
       // Die Finger steuern das Siegel stufenlos: offene Hand = gross, schliessende Hand = kleiner, Faust = erloschen.
       // Solange das Fenster zwischen den Haenden offen ist, gibt es keine Siegel (entweder Runen oder Fenster).
-      const roh = opts.portalQuad ? 0 : handOffenheit(hands[i]).offen;
+      // Setzt die Hand zum Fenster an (Pinch, oder die drei Finger rollen sich zur Ecke ein), verlischt das Siegel schon dabei.
+      const ho = handOffenheit(hands[i]);
+      const griff = Math.hypot(pts[4].x - pts[8].x, pts[4].y - pts[8].y) / handScale; // Daumen- zu Zeigefingerspitze, in Handlaengen
+      const keinGriff = clamp((griff - 0.3) / 0.3, 0, 1);
+      const dreiOffen = clamp((ho.drei - 0.2) / 0.3, 0, 1);
+      const roh = opts.portalQuad ? 0 : ho.offen * keinGriff * dreiOffen;
       if (!this._siegel) this._siegel = [];
       const alt = this._siegel[i] ?? roh;
-      const offen = alt + (roh - alt) * (roh > alt ? 0.34 : 0.26);
+      // Ist das Fenster offen, ist das Siegel sofort weg (kein Nachleuchten neben dem Rahmen)
+      const offen = opts.portalQuad ? 0 : alt + (roh - alt) * (roh > alt ? 0.34 : 0.4);
       this._siegel[i] = offen;
       if (!this.siegelPx) this.siegelPx = [];
       this.siegelPx[i] = 0;
@@ -972,31 +948,44 @@ export class GraspMarvelFx {
       ctx.restore();
     }
 
-    // 2. Zwei-Hand Arkan-Blitz / Plasma-Entladung:
-    // Im aktiven Masken-Portal-Modus laeuft der Blitz sauber entlang der oberen & unteren Portal-Kante (verdeckt nie die Maske!),
-    // im dedizierten "ARKAN-BLITZ"-Modus (oder ohne Portal) volle Finger-zu-Finger-Blitze!
-    if (mapped.length >= 2 && (powerMode === "lightning" || powerMode === "all")) {
+    // 2. Entladungen, gebaut wie ein echter Funke: er springt zwischen zwei Punkten ueber, wenn die Luecke klein genug ist,
+    // zuendet in Schlaegen neu (kein weiches Wabern), hat einen weissen Kern mit Seitenaesten und reisst ab, wenn die Luecke zu gross wird.
+    const boltRgb = isDoom ? "64, 232, 136" : (opts.hiRgb || opts.rxRgb || "116, 232, 255");
+    const schlag = Math.floor(now / 55); // alle 55 ms eine neue Zuendung
+    const zufall = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+    if (opts.portalQuad && powerMode !== "repulsor" && powerMode !== "mandala") {
+      // Fenster offen: Kontaktfunken an den vier Fingerspitzen, dort wird der Rahmen gehalten. Nichts laeuft an den Kanten entlang.
+      const q = opts.portalQuad;
+      for (let k = 0; k < 4; k++) {
+        if (zufall(schlag * 4 + k) > 0.42) continue; // nicht jede Ecke bei jedem Schlag
+        const ecke = q.pts[k];
+        const weg = Math.atan2(ecke.y - q.cy, ecke.x - q.cx); // vom Fenster weg
+        const anzahl = 1 + Math.floor(zufall(schlag + k * 9.3) * 2.99);
+        for (let j = 0; j < anzahl; j++) {
+          const wkl = weg + (zufall(schlag * 7 + k * 3 + j) - 0.5) * 2.4;
+          const lang = clamp(q.span * (0.04 + zufall(schlag * 5 + k + j * 2) * 0.07), 14, 64);
+          this._drawLightningBolt(ctx, ecke.x, ecke.y, ecke.x + Math.cos(wkl) * lang, ecke.y + Math.sin(wkl) * lang, boltRgb, 0.9, schlag * 13 + k * 7 + j, { aeste: 1, ende: false });
+        }
+      }
+    } else if (mapped.length >= 2 && (powerMode === "all" || powerMode === "lightning")) {
       const a = mapped[0];
       const b = mapped[1];
       const m0 = metricsList?.[0];
       const m1 = metricsList?.[1];
       const pinching = m0 && m1 && m0.pinch < 0.5 && m1.pinch < 0.5;
-      const boltRgb = isDoom ? "64, 232, 136" : (opts.hiRgb || opts.rxRgb || "116, 232, 255");
-      if (opts.portalQuad && powerMode === "all") {
-        const [tl, tr, br, bl] = opts.portalQuad.pts;
-        this._drawLightningBolt(ctx, tl.x, tl.y, tr.x, tr.y, boltRgb, 1.4, now + 17);
-        this._drawLightningBolt(ctx, bl.x, bl.y, br.x, br.y, boltRgb, 1.4, now + 93);
-      } else if (powerMode === "lightning" || pinching) {
-        // Offene Haende (Siegel/Repulsor) bekommen KEINE Blitze quer uebers Gesicht — nur der Blitz-Modus oder zwei Griffe.
-        const pairs = pinching ? [[8, 8], [4, 4]] : [[8, 8], [12, 12], [4, 4]];
-        for (let k = 0; k < pairs.length; k++) {
-          const p1 = a[pairs[k][0]];
-          const p2 = b[pairs[k][1]];
-          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-          if (dist > 30 && dist < w * 0.88) {
-            this._drawLightningBolt(ctx, p1.x, p1.y, p2.x, p2.y, boltRgb, pinching ? 2.6 : 1.5, now + k * 77);
-          }
-        }
+      const mitte = (h) => ({ x: (h[4].x + h[8].x) * 0.5, y: (h[4].y + h[8].y) * 0.5 });
+      // Zwei Griffe: EIN Funke von Griff zu Griff. Im Modus ARKAN-BLITZ zusaetzlich zwischen den Fingerspitzen.
+      const paare = [];
+      if (pinching) paare.push([mitte(a), mitte(b)]);
+      if (powerMode === "lightning") paare.push([a[8], b[8]], [a[12], b[12]], [a[4], b[4]]);
+      const reichweite = w * 0.55; // groesste Luecke, die ein Funke ueberspringt
+      for (let k = 0; k < paare.length; k++) {
+        const [p1, p2] = paare[k];
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        if (dist < 24 || dist > reichweite) continue;
+        const naehe = 1 - dist / reichweite; // kurze Luecke: kraeftiger und haeufiger
+        if (zufall(schlag * 3 + k) > 0.3 + naehe * 0.65) continue; // weite Luecke: der Funke zuendet seltener
+        this._drawLightningBolt(ctx, p1.x, p1.y, p2.x, p2.y, boltRgb, 1 + naehe * 1.5, schlag * 17 + k * 5, { aeste: 1 + Math.round(naehe * 3), staerke: 0.55 + naehe * 0.45 });
       }
     }
   }
@@ -1357,40 +1346,75 @@ export class GraspMarvelFx {
     ctx.restore();
   }
 
-  _drawLightningBolt(ctx, x1, y1, x2, y2, rgb, width, seed) {
-    const segs = 12;
-    const dx = x2 - x1, dy = y2 - y1;
-    const len = Math.max(1, Math.hypot(dx, dy));
-    const nx = -dy / len, ny = dx / len;
-    const jitter = Math.min(34, len * 0.12);
-    const pts = [{ x: x1, y: y1 }];
-    for (let i = 1; i < segs; i++) {
-      const t = i / segs;
-      const env = Math.sin(t * Math.PI);
-      const wave = Math.sin(seed * 0.09 + i * 2.9) * Math.cos(seed * 0.041 - i * 1.7);
-      pts.push({
-        x: x1 + dx * t + nx * wave * jitter * env,
-        y: y1 + dy * t + ny * wave * jitter * env,
-      });
-    }
-    pts.push({ x: x2, y: y2 });
+  /**
+   * Ein Entladungskanal von (x1, y1) nach (x2, y2). Der Weg entsteht durch Mittelpunkt-Versatz: erst grobe Knicke, darauf
+   * immer feinere, wie bei einem echten Funken. `seed` legt die Form fest; wechselt er, zuendet der Funke neu.
+   * o.aeste = Zahl der Seitenaeste, o.staerke = 0…1, o.ende = false laesst das ferne Ende im Nichts auslaufen.
+   */
+  _drawLightningBolt(ctx, x1, y1, x2, y2, rgb, width, seed, o = {}) {
+    let z = seed * 1.37 + 0.11;
+    const r = () => { z += 1.618; const s = Math.sin(z * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+    const pfad = (ax, ay, bx, by, rau, tiefe) => {
+      let pts = [{ x: ax, y: ay }, { x: bx, y: by }];
+      let versatz = Math.hypot(bx - ax, by - ay) * rau;
+      for (let d = 0; d < tiefe; d++) {
+        const neu = [pts[0]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p = pts[i], q = pts[i + 1];
+          const dx = q.x - p.x, dy = q.y - p.y;
+          const l = Math.hypot(dx, dy) || 1;
+          const v = (r() - 0.5) * 2 * versatz;
+          neu.push({ x: (p.x + q.x) * 0.5 - (dy / l) * v, y: (p.y + q.y) * 0.5 + (dx / l) * v }, q);
+        }
+        pts = neu;
+        versatz *= 0.52;
+      }
+      return pts;
+    };
+    const len = Math.max(1, Math.hypot(x2 - x1, y2 - y1));
+    const staerke = o.staerke ?? 1;
+    const haupt = pfad(x1, y1, x2, y2, 0.15, len > 260 ? 6 : len > 90 ? 5 : 4);
 
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.shadowColor = `rgb(${rgb})`;
-    ctx.shadowBlur = 18;
-    ctx.strokeStyle = `rgba(${rgb}, 0.78)`;
-    ctx.lineWidth = width * 2.8;
-    ctx.beginPath();
-    pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.stroke();
-
-    ctx.shadowBlur = 6;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = width;
-    ctx.stroke();
+    const zeichne = (pts, breite, alpha) => {
+      ctx.beginPath();
+      pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      // Schein in der Farbe, darin der weissglühende Kern
+      ctx.shadowColor = `rgb(${rgb})`;
+      ctx.shadowBlur = 16;
+      ctx.strokeStyle = `rgba(${rgb}, ${(0.5 * alpha).toFixed(3)})`;
+      ctx.lineWidth = breite * 3.2;
+      ctx.stroke();
+      ctx.shadowBlur = 5;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(0.96 * alpha).toFixed(3)})`;
+      ctx.lineWidth = breite;
+      ctx.stroke();
+    };
+    zeichne(haupt, width, staerke);
+    // Seitenaeste: zweigen spitz vom Kanal ab, sind duenner und enden im Nichts
+    for (let i = 0; i < (o.aeste ?? 0); i++) {
+      const idx = 1 + Math.floor(r() * Math.max(1, haupt.length - 3));
+      const p = haupt[idx], q = haupt[Math.min(haupt.length - 1, idx + 1)];
+      const richtung = Math.atan2(q.y - p.y, q.x - p.x) + (r() < 0.5 ? -1 : 1) * (0.35 + r() * 0.6);
+      const l = len * (0.1 + r() * 0.18);
+      zeichne(pfad(p.x, p.y, p.x + Math.cos(richtung) * l, p.y + Math.sin(richtung) * l, 0.22, 3), width * 0.5, staerke * 0.6);
+    }
+    // Zuendpunkte: kurzes weisses Gluehen dort, wo der Funke ansetzt
+    ctx.shadowBlur = 0;
+    for (const [ex, ey] of o.ende === false ? [[x1, y1]] : [[x1, y1], [x2, y2]]) {
+      const rad = 4 + width * 4;
+      const g = ctx.createRadialGradient(ex, ey, 0, ex, ey, rad);
+      g.addColorStop(0, `rgba(255, 255, 255, ${(0.9 * staerke).toFixed(3)})`);
+      g.addColorStop(0.4, `rgba(${rgb}, ${(0.5 * staerke).toFixed(3)})`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(ex, ey, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 

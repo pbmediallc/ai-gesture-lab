@@ -1398,9 +1398,12 @@ export class GraspStudio {
     if (hands.length >= 2) {
       const o0 = handOffenheit(hands[0]);
       const o1 = handOffenheit(hands[1]);
-      const eingerollt = Math.max(o0.drei, o1.drei);
-      if (this._rahmenAktiv) rahmenGeste = eingerollt < 0.62;
-      else rahmenGeste = eingerollt < 0.42 && o0.zeige > 0.5 && o1.zeige > 0.5;
+      // Das Fenster startet, wenn BEIDE Haende ansetzen: mit einem Pinch (Daumen an Zeigefinger) oder mit der Ecke
+      // (Zeigefinger gestreckt, die drei anderen eingerollt). Es bleibt offen, bis eine Hand wieder flach geoeffnet wird.
+      const griff0 = !!m && m.pinch < 0.42, griff1 = !!m2 && m2.pinch < 0.42;
+      const ecke0 = o0.drei < 0.45 && o0.zeige > 0.45, ecke1 = o1.drei < 0.45 && o1.zeige > 0.45;
+      if (this._rahmenAktiv) rahmenGeste = (griff0 || o0.drei < 0.7) && (griff1 || o1.drei < 0.7);
+      else rahmenGeste = (griff0 || ecke0) && (griff1 || ecke1);
     }
     this._rahmenAktiv = rahmenGeste;
     if (showPortal && rahmenGeste) {
