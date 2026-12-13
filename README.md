@@ -171,7 +171,7 @@ Braucht Xcode. Zum Signieren und Notarisieren brauchst du ein eigenes Zertifikat
 
 ## Technik und Rechte
 
-- Der Code steht unter der **MIT-Lizenz** (siehe `LICENSE`): nutzen, umbauen, weitergeben, alles erlaubt, solange der Lizenztext dabeibleibt.
+- Der Code steht unter der **MIT-Lizenz** (siehe `LICENSE`, Ausnahmen in `NOTICE`): nutzen, umbauen, weitergeben, alles erlaubt, solange der Lizenztext dabeibleibt.
 - Hand- und Gesichtserkennung: [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) von Google, Apache 2.0.
 - Schriften in `assets/fonts/`: Rajdhani, Share Tech Mono, Orbitron, Noto Sans Runic, alle SIL Open Font License.
 - Alles andere ist reines JavaScript auf einem 2D-Canvas, ohne Framework und ohne Build-Schritt.

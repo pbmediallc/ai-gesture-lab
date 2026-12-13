@@ -1,0 +1,14 @@
+AI Gesture Lab
+Copyright (c) 2026 PB Media LLC
+
+The MIT license in LICENSE covers the code of this repository.
+It does not cover:
+
+- assets/doom.jpg, assets/doom-mask.png, assets/ironman-mask.png and the
+  preview images in docs/ that show these characters. The characters belong
+  to Marvel. The files are placeholders for trying things out.
+- assets/thronsaal.jpg and the photos of the author in docs/.
+- assets/fonts/ (Rajdhani, Share Tech Mono, Orbitron, Noto Sans Runic):
+  SIL Open Font License 1.1.
+- MediaPipe Tasks Vision (loaded at runtime or fetched into vendor/):
+  Apache License 2.0, Google.
