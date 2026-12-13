@@ -75,7 +75,10 @@ export const WELT_SPECS = {
     // (1 = genau Stirn bis Kinn). Unter 1, weil Kapuze, Schultern und Ruestung der Figur viel breiter sind als ein Mensch:
     // mit 1 wirkt sie im Verhaeltnis zum eigenen Koerper zu gross.
     maskeHoehe: 0.227,
-    kopfMass: 0.84,
+    kopfMass: 0.86,
+    // Wie weit die Maske unter der Gesichtsmitte sitzt (in Gesichtshoehen). Die Figur traegt den Kopf tief zwischen den
+    // Schultern; damit ihre Schultern auf den eigenen liegen, rutscht sie ein Stueck nach unten.
+    versatzY: 0.22,
   },
 };
 
@@ -343,7 +346,10 @@ export class GraspMarvelFx {
       let ziel;
       const verankert = !!facePose || (!!this._filmPos?.anker && now - (this._filmAnkerZeit || 0) < 6000);
       if (facePose) {
-        ziel = { x: facePose.cx, y: facePose.cy, s: (facePose.faceH * WELT_SPECS.doom.kopfMass) / (ih * WELT_SPECS.doom.maskeHoehe), r: clamp(facePose.roll, -0.35, 0.35) * 0.6 };
+        // figurMass / figurVersatz: im Studio mit + / - und Pfeil hoch / runter nachstellbar
+        const mass = this.figurMass ?? WELT_SPECS.doom.kopfMass;
+        const versatz = this.figurVersatz ?? WELT_SPECS.doom.versatzY;
+        ziel = { x: facePose.cx, y: facePose.cy + facePose.faceH * versatz, s: (facePose.faceH * mass) / (ih * WELT_SPECS.doom.maskeHoehe), r: clamp(facePose.roll, -0.35, 0.35) * 0.6 };
         this._filmAnkerZeit = now;
       } else if (verankert) {
         ziel = { ...this._filmPos };
@@ -986,13 +992,15 @@ export class GraspMarvelFx {
       const paare = [];
       if (pinching) paare.push([mitte(a), mitte(b)]);
       if (powerMode === "lightning") paare.push([a[8], b[8]], [a[12], b[12]], [a[4], b[4]]);
-      const reichweite = w * 0.55; // groesste Luecke, die ein Funke ueberspringt
+      const reichweite = w * 0.85; // groesste Luecke, die ein Funke ueberspringt
       for (let k = 0; k < paare.length; k++) {
         const [p1, p2] = paare[k];
         const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
         if (dist < 24 || dist > reichweite) continue;
         const naehe = 1 - dist / reichweite; // kurze Luecke: kraeftiger und haeufiger
-        if (zufall(schlag * 3 + k) > 0.3 + naehe * 0.65) continue; // weite Luecke: der Funke zuendet seltener
+        // Zwischen zwei Griffen steht die Verbindung fast durchgehend (kurzes Aussetzen wie bei einem echten Funken);
+        // freie Funken zwischen Fingerspitzen zuenden bei weiter Luecke seltener.
+        if (zufall(schlag * 3 + k) > (pinching && k === 0 ? 0.86 : 0.3 + naehe * 0.65)) continue;
         this._drawLightningBolt(ctx, p1.x, p1.y, p2.x, p2.y, boltRgb, 1 + naehe * 1.5, schlag * 17 + k * 5, { aeste: 1 + Math.round(naehe * 3), staerke: 0.55 + naehe * 0.45 });
       }
     }

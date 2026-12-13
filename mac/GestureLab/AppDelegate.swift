@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
 
         lade()
         if argumente.contains("--selbsttest") { selbsttest() }
+        if argumente.contains("--pruefbilder") { pruefbilder() }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -136,6 +137,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
         ziele.removeValue(forKey: ObjectIdentifier(download))
         NSLog("Aufnahme nicht gespeichert: \(error.localizedDescription)")
+    }
+
+    // MARK: Prüfbilder (Start mit `--pruefbilder`: alle 1,5 s ein Foto des Fensters in einen Ordner, die letzten 60 bleiben)
+
+    private func pruefbilder() {
+        var ordner = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies/AI Gesture Lab/Pruefbilder", isDirectory: true)
+        if let i = argumente.firstIndex(of: "--pruefbilder"), argumente.indices.contains(i + 1), argumente[i + 1].hasPrefix("/") { ordner = URL(fileURLWithPath: argumente[i + 1], isDirectory: true) }
+        try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+        var nr = 0
+        Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            let einstellung = WKSnapshotConfiguration()
+            einstellung.snapshotWidth = 1280
+            self.web.takeSnapshot(with: einstellung) { bild, _ in
+                guard let tiff = bild?.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+                      let jpg = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.8]) else { return }
+                nr += 1
+                try? jpg.write(to: ordner.appendingPathComponent(String(format: "bild-%04d.jpg", nr)))
+                if nr > 60 { try? FileManager.default.removeItem(at: ordner.appendingPathComponent(String(format: "bild-%04d.jpg", nr - 60))) }
+            }
+        }
     }
 
     // MARK: Selbsttest (für den Bau: `--selbsttest` lädt das Lab, schreibt Befund und Foto nach /tmp und beendet sich)

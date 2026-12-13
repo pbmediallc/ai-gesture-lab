@@ -19,6 +19,7 @@ import {
   MASK_ZONES,
   PORTAL_SHADERS,
   POWER_MODES,
+  WELT_SPECS,
 } from "./marvelFx.js";
 import { GraspTerminal } from "./terminal.js";
 
@@ -61,6 +62,10 @@ export class GraspStudio {
     // Marvel AR · Film-Masken & Heat-Frame Portal-Engine
     this._faceTracker = new GraspFaceTracker();
     this._marvelFx = new GraspMarvelFx();
+    try {
+      const f = JSON.parse(localStorage.getItem("gesturelab.figur") || "null");
+      if (f && Number.isFinite(f.mass) && Number.isFinite(f.versatz)) { this._marvelFx.figurMass = f.mass; this._marvelFx.figurVersatz = f.versatz; }
+    } catch {}
     // Code-Terminal fuers Reel (Taste T): der Kern schreibt sich selbst, die Hand-Werte laufen live mit
     this._terminal = new GraspTerminal();
     // es war gebaut,
@@ -300,6 +305,7 @@ export class GraspStudio {
       else if (k === "r") this.toggleRecording();
       else if (k === "h") this.setUiHidden(!this._uiHidden);
       else if (k === "t") this.toggleTerminal();
+      else if (k === "+" || k === "=" || k === "-" || k === "arrowup" || k === "arrowdown") this.stelleFigur(k);
     };
     window.addEventListener("keydown", this._onKey, true);
     this._syncMarvelUi();
@@ -351,6 +357,21 @@ export class GraspStudio {
     this._visorTarget = this._visorTarget > 0.5 ? 0 : 1;
     this._marvelFx.sfx.playVisorSlam(this._visorTarget > 0.5);
     this._pushFeed(this._visorTarget > 0.5 ? "VISIER · ZU" : "VISIER · AUF");
+  }
+
+  /** Figur im Fenster nachstellen: + / - Groesse, Pfeil hoch / runter Hoehe. Wird gemerkt. */
+  stelleFigur(k) {
+    const fx = this._marvelFx;
+    const spec = WELT_SPECS.doom;
+    let mass = fx.figurMass ?? spec.kopfMass, versatz = fx.figurVersatz ?? spec.versatzY;
+    if (k === "+" || k === "=") mass *= 1.04;
+    else if (k === "-") mass /= 1.04;
+    else if (k === "arrowup") versatz -= 0.03;
+    else if (k === "arrowdown") versatz += 0.03;
+    fx.figurMass = clamp(mass, 0.4, 1.6);
+    fx.figurVersatz = clamp(versatz, -0.5, 0.9);
+    try { localStorage.setItem("gesturelab.figur", JSON.stringify({ mass: fx.figurMass, versatz: fx.figurVersatz })); } catch {}
+    this._pushFeed(`FIGUR · GRÖSSE ${Math.round(fx.figurMass * 100)} % · HÖHE ${Math.round(fx.figurVersatz * 100)}`);
   }
 
   toggleTerminal() {
@@ -1398,12 +1419,22 @@ export class GraspStudio {
     if (hands.length >= 2) {
       const o0 = handOffenheit(hands[0]);
       const o1 = handOffenheit(hands[1]);
-      // Das Fenster startet, wenn BEIDE Haende ansetzen: mit einem Pinch (Daumen an Zeigefinger) oder mit der Ecke
-      // (Zeigefinger gestreckt, die drei anderen eingerollt). Es bleibt offen, bis eine Hand wieder flach geoeffnet wird.
-      const griff0 = !!m && m.pinch < 0.42, griff1 = !!m2 && m2.pinch < 0.42;
-      const ecke0 = o0.drei < 0.45 && o0.zeige > 0.45, ecke1 = o1.drei < 0.45 && o1.zeige > 0.45;
-      if (this._rahmenAktiv) rahmenGeste = (griff0 || o0.drei < 0.7) && (griff1 || o1.drei < 0.7);
-      else rahmenGeste = (griff0 || ecke0) && (griff1 || ecke1);
+      // Erst die Energielinie, dann das Fenster:
+      //   · Pinch an beiden Haenden (Daumen an Zeigefinger): nur der Funke zwischen den Griffen, KEIN Fenster.
+      //   · Gehen danach an beiden Haenden Daumen und Zeigefinger auseinander, waechst das Fenster aus der Linie.
+      //   · Beide wieder zum Pinch: Fenster zu, Linie zurueck. Eine Hand flach geoeffnet: Fenster zu.
+      // Die saubere Ecke (Zeigefinger gestreckt, drei Finger eingerollt) oeffnet weiterhin auch ohne Pinch davor.
+      if (!this._griff) this._griff = [false, false];
+      const pinch = [m ? m.pinch : 1, m2 ? m2.pinch : 1];
+      for (let i = 0; i < 2; i++) this._griff[i] = this._griff[i] ? pinch[i] < 0.6 : pinch[i] < 0.38; // mit Hysterese, kein Flackern
+      const beideGriff = this._griff[0] && this._griff[1];
+      if (beideGriff) this._rahmenBereitBis = now + 2500;
+      const gespreizt0 = !this._griff[0] && o0.drei < 0.6 && o0.zeige > 0.35;
+      const gespreizt1 = !this._griff[1] && o1.drei < 0.6 && o1.zeige > 0.35;
+      const ecken = o0.drei < 0.42 && o0.zeige > 0.5 && o1.drei < 0.42 && o1.zeige > 0.5 && !this._griff[0] && !this._griff[1];
+      if (beideGriff) rahmenGeste = false;
+      else if (this._rahmenAktiv) rahmenGeste = o0.drei < 0.7 && o1.drei < 0.7;
+      else rahmenGeste = ecken || (gespreizt0 && gespreizt1 && now < (this._rahmenBereitBis || 0));
     }
     this._rahmenAktiv = rahmenGeste;
     if (showPortal && rahmenGeste) {

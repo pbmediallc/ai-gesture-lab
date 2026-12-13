@@ -46,7 +46,8 @@ Beim ersten Start führt dich der Assistent in sechs Schritten ins Studio: Kamer
 |---|---|
 | **Faust, dann öffnen** | Eine offene Hand allein zeigt noch nichts. Erst die Faust weckt das Siegel: Beim Öffnen wächst es aus der Handfläche. Je weiter die Finger offen sind, desto größer wird es. Schließt du die Hand, verlischt es. |
 | **Handgelenk drehen** | Das Siegel dreht sich mit. Kippst du die Handfläche weg, kippt es. |
-| **Zwei Griffe oder zwei Ecken** (an beiden Händen Daumen und Zeigefinger zusammen, oder als Ecke gestreckt, die anderen drei Finger eingerollt) | Zwischen den Händen geht ein Fenster auf. Die vier Fingerspitzen sind seine Ecken: Hände auseinander macht es breiter, Daumen und Zeigefinger auseinander höher. Öffnest du eine Hand flach, schließt es sich. |
+| **Pinch mit beiden Händen** | Zwischen den Griffen steht eine Energielinie. |
+| **Daumen und Zeigefinger öffnen** (aus dem Pinch heraus, an beiden Händen; die anderen drei Finger eingerollt) | Aus der Linie wächst ein Fenster. Die vier Fingerspitzen sind seine Ecken: Hände auseinander macht es breiter, Daumen und Zeigefinger auseinander höher. Beide wieder pinchen schließt es, eine flach geöffnete Hand auch. |
 | **Pinch** (Daumen und Zeigefinger kurz zusammen) | Klick: Kacheln treffen, Karten greifen, den Arc Core packen. |
 | **Pinch halten und ziehen** | Regler schieben, Karten und den Arc Core bewegen, im Bereich Sigil in die Luft zeichnen. |
 | **Pinch mit beiden Händen** | Zoomen und drehen (Arc Core), Plasma-Band zwischen den Händen. |
@@ -90,6 +91,8 @@ Fünf Bereiche, oben umschaltbar:
 | `S` | Hand-Skelett: Hologramm, Vektor, aus |
 | `G` | Leuchtrand am Fenster |
 | `T` | Code-Terminal ein und aus |
+| `+` / `-` | Figur im Fenster größer oder kleiner |
+| `↑` / `↓` | Figur im Fenster höher oder tiefer |
 | `A` | Soundeffekte |
 | `Z` / `C` | letzte Box entfernen / alle Boxen leeren |
 | `R` | Aufnahme starten und stoppen (MP4, wo der Browser es kann, sonst WebM) |

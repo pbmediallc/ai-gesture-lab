@@ -38,8 +38,8 @@ const SCHRITTE = [
     id: "fenster",
     kurz: "FENSTER",
     titel: "Zieh ein Fenster auf",
-    text: "Setz mit beiden Händen an: Daumen und Zeigefinger zusammen (Pinch) oder als Ecke gestreckt, die anderen drei Finger eingerollt. Zwischen deinen Händen geht ein Fenster auf, die vier Fingerspitzen sind seine Ecken.",
-    tun: "Mit beiden Händen ansetzen, auseinanderziehen, Daumen und Zeigefinger öffnen.",
+    text: "Pinch mit beiden Händen (Daumen an Zeigefinger): zwischen den Griffen steht eine Energielinie. Nimm dann an beiden Händen Daumen und Zeigefinger auseinander: Aus der Linie wächst ein Fenster, die vier Fingerspitzen sind seine Ecken.",
+    tun: "Beide Hände pinchen, auseinanderziehen, dann Daumen und Zeigefinger öffnen.",
   },
   {
     id: "drehen",
@@ -397,7 +397,12 @@ export class Assistent {
         const f = this._frame || {};
         const griffA = !!f.metrics && f.metrics.pinch < 0.42, griffB = !!f.secondary && f.secondary.pinch < 0.42;
         const eckeA = a.drei < 0.45 && a.zeige > 0.45, eckeB = b.drei < 0.45 && b.zeige > 0.45;
-        geste = M.rahmen ? (griffA || a.drei < 0.7) && (griffB || b.drei < 0.7) : (griffA || eckeA) && (griffB || eckeB);
+        // wie im Studio: beide im Pinch = nur die Energielinie; das Fenster waechst, wenn Daumen und Zeigefinger auseinandergehen
+        if (griffA && griffB) M.bereitBis = jetzt + 2500;
+        const offenA = !griffA && a.drei < 0.6 && a.zeige > 0.35, offenB = !griffB && b.drei < 0.6 && b.zeige > 0.35;
+        if (griffA && griffB) geste = false;
+        else if (M.rahmen) geste = a.drei < 0.7 && b.drei < 0.7;
+        else geste = (eckeA && eckeB && !griffA && !griffB) || (offenA && offenB && jetzt < (M.bereitBis || 0));
       }
       M.rahmen = geste;
       if (geste && M.span > 0) {
