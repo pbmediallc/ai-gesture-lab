@@ -402,7 +402,7 @@ export class Assistent {
         const offenA = !griffA && a.drei < 0.6 && a.zeige > 0.35, offenB = !griffB && b.drei < 0.6 && b.zeige > 0.35;
         if (griffA && griffB) geste = false;
         else if (M.rahmen) geste = a.drei < 0.7 && b.drei < 0.7;
-        else geste = (eckeA && eckeB && !griffA && !griffB) || (offenA && offenB && jetzt < (M.bereitBis || 0));
+        else geste = offenA && offenB && jetzt < (M.bereitBis || 0);
       }
       M.rahmen = geste;
       if (geste && M.span > 0) {

@@ -514,6 +514,7 @@ export class GraspStudio {
     this._marvelFx.siegelRuhe();
     this._griff = [false, false];
     this._rahmenBereitBis = 0;
+    this._beideGriffSeit = 0;
     this._pushFeed("LABOR ZURÜCKGESETZT");
   }
 
@@ -1438,18 +1439,23 @@ export class GraspStudio {
       //   · Pinch an beiden Haenden (Daumen an Zeigefinger): nur der Funke zwischen den Griffen, KEIN Fenster.
       //   · Gehen danach an beiden Haenden Daumen und Zeigefinger auseinander, waechst das Fenster aus der Linie.
       //   · Beide wieder zum Pinch: Fenster zu, Linie zurueck. Eine Hand flach geoeffnet: Fenster zu.
-      // Die saubere Ecke (Zeigefinger gestreckt, drei Finger eingerollt) oeffnet weiterhin auch ohne Pinch davor.
       if (!this._griff) this._griff = [false, false];
       const pinch = [m ? m.pinch : 1, m2 ? m2.pinch : 1];
       for (let i = 0; i < 2; i++) this._griff[i] = this._griff[i] ? pinch[i] < 0.6 : pinch[i] < 0.38; // mit Hysterese, kein Flackern
       const beideGriff = this._griff[0] && this._griff[1];
-      if (beideGriff) this._rahmenBereitBis = now + 2500;
+      // Das Fenster gibt es NUR nach der Energielinie: beide Haende muessen erst wirklich gepincht haben, und die Linie muss
+      // einen Moment gestanden haben. Eine Hand auf dem Weg zum Pinch (Zeigefinger gestreckt, Finger eingerollt) oeffnet nichts.
+      if (beideGriff) {
+        if (!this._beideGriffSeit) this._beideGriffSeit = now;
+        if (now - this._beideGriffSeit > 350) this._rahmenBereitBis = now + 2500;
+      } else {
+        this._beideGriffSeit = 0;
+      }
       const gespreizt0 = !this._griff[0] && o0.drei < 0.6 && o0.zeige > 0.35;
       const gespreizt1 = !this._griff[1] && o1.drei < 0.6 && o1.zeige > 0.35;
-      const ecken = o0.drei < 0.42 && o0.zeige > 0.5 && o1.drei < 0.42 && o1.zeige > 0.5 && !this._griff[0] && !this._griff[1];
       if (beideGriff) rahmenGeste = false;
       else if (this._rahmenAktiv) rahmenGeste = o0.drei < 0.7 && o1.drei < 0.7;
-      else rahmenGeste = ecken || (gespreizt0 && gespreizt1 && now < (this._rahmenBereitBis || 0));
+      else rahmenGeste = gespreizt0 && gespreizt1 && now < (this._rahmenBereitBis || 0);
     }
     this._rahmenAktiv = rahmenGeste;
     if (showPortal && rahmenGeste) {
