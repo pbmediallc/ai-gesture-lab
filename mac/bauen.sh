@@ -95,4 +95,6 @@ echo "▸ Prüfen"
 spctl -a -vv "$APP" 2>&1 | sed 's/^/  /'
 spctl -a -vv -t open --context context:primary-signature "$DMG" 2>&1 | sed 's/^/  /'
 xcrun stapler validate -q "$APP" && xcrun stapler validate -q "$DMG" && echo "  Notarisierung haftet an App und DMG"
+# Die fertige App steckt im DMG. Die lose Kopie wird gelöscht, damit es auf dem Mac nie zwei gibt.
+rm -rf "$APP"
 echo "✓ Fertig: $DMG ($(du -sh "$DMG" | cut -f1), SHA-256 $(shasum -a 256 "$DMG" | cut -c1-16)…)"
