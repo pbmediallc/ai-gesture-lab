@@ -849,7 +849,9 @@ export class GraspStudio {
     // ── Modus 5: MARVEL AR · PORTAL (Pinch-Spawn Portal-Boxen + Repulsor-Burst + Visier-Geste) ──
     if (this._mode === "marvel") {
       const bothHands = !!m2;
-      if (!bothHands && (this._powerMode === "boxes" || this._powerMode === "all")) {
+      // Portal-Boxen per Ein-Hand-Pinch nur im ausdruecklich gewaehlten Effekt PINCH BOXEN (Taste P): im Standard zog
+      // jeder unabsichtliche Pinch (etwas greifen, etwas halten) eine Box auf.
+      if (!bothHands && this._powerMode === "boxes") {
         if (isPinch) {
           if (!this._pinchWasDown) {
             this._portalDrawStart = { x: hx, y: hy };
