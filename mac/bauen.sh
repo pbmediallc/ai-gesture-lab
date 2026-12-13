@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 NAME="AI Gesture Lab"
-AUS="build"
+AUS="build.noindex"   # .noindex: Spotlight und Launchpad zeigen die Bau-Kopien nicht
 APP="$AUS/$NAME.app"
 DMG="$AUS/AI-Gesture-Lab.dmg"
 LOKAL=0; [ "${1:-}" = "--lokal" ] && LOKAL=1
@@ -40,6 +40,8 @@ xcodebuild -project GestureLab.xcodeproj -scheme GestureLab -configuration Relea
   CODE_SIGN_IDENTITY="$IDENT" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
   OTHER_CODE_SIGN_FLAGS="$([ "$IDENT" = "-" ] || echo --timestamp)" build 2>&1 | grep -E "error:|\*\* BUILD" || true
 ditto "$AUS/dd/Build/Products/Release/$NAME.app" "$APP"
+# Die Zwischenkopie von Xcode gleich wieder weg: es soll genau eine App geben.
+rm -rf "$AUS/dd/Build/Products/Release/$NAME.app"
 # Zum Schluss noch einmal über das ganze Paket signieren: die Lab-Dateien im Ordner web gehören zur Signatur.
 if [ "$IDENT" = "-" ]; then
   codesign --force --sign - --entitlements GestureLab/GestureLab.entitlements "$APP"

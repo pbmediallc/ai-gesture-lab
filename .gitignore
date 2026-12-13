@@ -1,5 +1,6 @@
 vendor/
 .DS_Store
+mac/build.noindex/
 mac/build/
 mac/DerivedData/
 *.xcuserstate
