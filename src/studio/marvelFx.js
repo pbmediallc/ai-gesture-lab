@@ -75,6 +75,8 @@ export const WELT_SPECS = {
     // (1 = genau Stirn bis Kinn). Unter 1, weil Kapuze, Schultern und Ruestung der Figur viel breiter sind als ein Mensch:
     // mit 1 wirkt sie im Verhaeltnis zum eigenen Koerper zu gross.
     maskeHoehe: 0.227,
+    // Kopf der Figur (Maske samt Kapuze) als Ellipse im Bild, in Anteilen.
+    kopf: { x: 0.497, y: 0.262, rx: 0.128, ry: 0.235 },
     kopfMass: 0.74,
     // Wie weit die Maske unter der Gesichtsmitte sitzt (in Gesichtshoehen). Die Figur traegt den Kopf tief zwischen den
     // Schultern; damit ihre Schultern auf den eigenen liegen, rutscht sie ein Stueck nach unten.
@@ -350,12 +352,12 @@ export class GraspMarvelFx {
       if (facePose) {
         const mass = this.figurMass ?? WELT_SPECS.doom.kopfMass;
         const versatz = this.figurVersatz ?? WELT_SPECS.doom.versatzY;
-        ziel = { x: facePose.cx, y: facePose.cy + facePose.faceH * versatz, s: (facePose.faceH * mass) / (ih * WELT_SPECS.doom.maskeHoehe), r: clamp(facePose.roll, -0.35, 0.35) * 0.6 };
+        ziel = { x: facePose.cx, y: facePose.cy + facePose.faceH * versatz, s: (facePose.faceH * mass) / (ih * WELT_SPECS.doom.maskeHoehe), r: clamp(facePose.roll, -0.3, 0.3) * 0.6, gier: clamp(facePose.yaw || 0, -1, 1), nick: clamp(facePose.pitch || 0, -1, 1) };
       } else if (verankert) {
         ziel = { ...this._filmPos };
       } else {
         // Noch nie ein Gesicht gesehen: die Maske sitzt im oberen Teil des Fensters, das Bild fuellt es
-        ziel = { x: fx, y: b.minY + b.h * 0.4, s: Math.max((b.w * 1.16) / iw, (b.h * 1.3) / ih), r: 0 };
+        ziel = { x: fx, y: b.minY + b.h * 0.4, s: Math.max((b.w * 1.16) / iw, (b.h * 1.3) / ih), r: 0, gier: 0, nick: 0 };
       }
       if (this._filmPos == null || !!this._filmPos.anker !== verankert) this._filmPos = { ...ziel };
       const pos = this._filmPos;
@@ -363,14 +365,16 @@ export class GraspMarvelFx {
       pos.y += (ziel.y - pos.y) * 0.3;
       // Die Groesse folgt nur echten Aenderungen (naeher an die Kamera, weiter weg), nicht dem Zittern der Erkennung
       if (Math.abs(ziel.s / pos.s - 1) > 0.04) pos.s += (ziel.s - pos.s) * 0.12;
-      pos.r += (ziel.r - pos.r) * 0.2;
+      pos.r += (ziel.r - pos.r) * 0.25;
+      pos.gier = (pos.gier || 0) + ((ziel.gier || 0) - (pos.gier || 0)) * 0.25;
+      pos.nick = (pos.nick || 0) + ((ziel.nick || 0) - (pos.nick || 0)) * 0.25;
       pos.anker = verankert;
       const scale = pos.s * atem;
       const dw = iw * scale, dh = ih * scale;
       const x0 = -dw * fok.x, y0 = -dh * fok.y;
       ctx.save();
       ctx.translate(pos.x, pos.y);
-      ctx.rotate(pos.r);
+      // Der Koerper bleibt aufrecht stehen. Nur der Kopf folgt der eigenen Kopfbewegung (siehe unten).
       // Reicht das Fenster ueber das Bild hinaus, laeuft dessen Rand weiter (Nebel links, rechts, oben; unten ins Dunkel).
       // Das Bild selbst wird nie groesser gezogen.
       const E = 4000;
@@ -384,6 +388,20 @@ export class GraspMarvelFx {
       dunkel.addColorStop(1, "rgba(2, 8, 5, 0.94)");
       ctx.fillStyle = dunkel;
       ctx.fillRect(x0 - E, y0 + dh * 0.9, dw + 2 * E, E);
+      // Der Kopf (Maske und Kapuze) als eigene Lage: er neigt sich um den Hals, wandert beim Drehen zur Seite und wird dabei
+      // schmaler, und nickt mit. So dreht sich der Kopf und nicht die ganze Figur.
+      const K = this._doomKopf(film);
+      if (K) {
+        const hx = (K.kx - iw * fok.x) * scale, hy = (K.ky - ih * fok.y) * scale;
+        const prx = K.rx * scale, pry = K.ry * scale;
+        // Der Kopf ist eine Spur groesser als im Bild und bewegt sich nur so weit, dass er den Kopf darunter verdeckt.
+        // Kein Ersatz-Hintergrund: steht der Kopf gerade, ist das Bild unveraendert.
+        ctx.translate(hx, hy + pry * 0.78);
+        ctx.rotate(pos.r);
+        ctx.translate(pos.gier * prx * 0.13, pos.nick * pry * 0.04 - pry * 0.78);
+        ctx.scale(1.05 * (1 - Math.abs(pos.gier) * 0.07), 1.05);
+        ctx.drawImage(K.kopf, -prx, -pry, prx * 2, pry * 2);
+      }
       ctx.restore();
     }
     ctx.save();
@@ -423,6 +441,35 @@ export class GraspMarvelFx {
     vg.addColorStop(1, "rgba(0, 8, 4, 0.5)");
     ctx.fillStyle = vg;
     ctx.fillRect(b.minX, b.minY, b.w, b.h);
+  }
+
+  /** Kopf-Lage der Figur: Maske und Kapuze mit weichem Rand aus dem Bild geschnitten. */
+  _doomKopf(film) {
+    if (this._kopfLage) return this._kopfLage;
+    if (typeof document === "undefined") return null;
+    const iw = film.naturalWidth, ih = film.naturalHeight;
+    const S = WELT_SPECS.doom;
+    const rx = iw * S.kopf.rx, ry = ih * S.kopf.ry, kx = iw * S.kopf.x, ky = ih * S.kopf.y;
+    const weich = (quelleX, quelleY, innen) => {
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(rx * 2);
+      cv.height = Math.round(ry * 2);
+      const c = cv.getContext("2d");
+      {
+        c.drawImage(film, quelleX - rx, quelleY - ry, rx * 2, ry * 2, 0, 0, cv.width, cv.height);
+      }
+      c.globalCompositeOperation = "destination-in";
+      c.translate(cv.width / 2, cv.height / 2);
+      c.scale(1, ry / rx);
+      const g = c.createRadialGradient(0, 0, rx * innen, 0, 0, rx);
+      g.addColorStop(0, "rgba(0,0,0,1)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = g;
+      c.fillRect(-rx, -rx, rx * 2, rx * 2);
+      return cv;
+    };
+    this._kopfLage = { kopf: weich(kx, ky, 0.9), rx, ry, kx, ky };
+    return this._kopfLage;
   }
 
   _getMaskImage(baseId) {

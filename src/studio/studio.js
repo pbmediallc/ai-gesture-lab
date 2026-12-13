@@ -849,17 +849,24 @@ export class GraspStudio {
     // ── Modus 5: MARVEL AR · PORTAL (Pinch-Spawn Portal-Boxen + Repulsor-Burst + Visier-Geste) ──
     if (this._mode === "marvel") {
       const bothHands = !!m2;
-      // Portal-Boxen per Ein-Hand-Pinch nur im ausdruecklich gewaehlten Effekt PINCH BOXEN (Taste P): im Standard zog
-      // jeder unabsichtliche Pinch (etwas greifen, etwas halten) eine Box auf.
-      if (!bothHands && this._powerMode === "boxes") {
+      // Portal-Box mit einer Hand, als bewusste Geste: Pinch eine halbe Sekunde ruhig halten (die Box „rastet ein"), dann ziehen.
+      // Ein beilaeufiger Pinch (etwas greifen, etwas halten) zieht keine Box auf. Im Effekt PINCH BOXEN geht es ohne Halten.
+      if (!bothHands && (this._powerMode === "boxes" || this._powerMode === "all")) {
         if (isPinch) {
           if (!this._pinchWasDown) {
-            this._portalDrawStart = { x: hx, y: hy };
-            this._portalDrawNow = { x: hx, y: hy };
-          } else {
-            this._portalDrawNow = { x: hx, y: hy };
+            this._boxHalt = { x: hx, y: hy, t: now, fest: this._powerMode === "boxes" };
+            this._portalDrawStart = null;
+            this._portalDrawNow = null;
+          } else if (this._boxHalt && !this._boxHalt.fest) {
+            // waehrend des Haltens darf die Hand nicht wandern, sonst beginnt das Halten neu
+            if (Math.hypot(hx - this._boxHalt.x, hy - this._boxHalt.y) > 0.035) this._boxHalt = { x: hx, y: hy, t: now, fest: false };
+            else if (now - this._boxHalt.t > 520) { this._boxHalt.fest = true; this._shocks.push({ x: hx, y: hy, t0: now, green: this._maskMode.startsWith("doom") }); }
           }
-          this._setEvent("PINCH + ZIEHEN → PORTAL-BOX AUFZIEHEN (ZEIGT MASKE / SHADER IM AUSSCHNITT!)");
+          if (this._boxHalt?.fest) {
+            if (!this._portalDrawStart) this._portalDrawStart = { x: this._boxHalt.x, y: this._boxHalt.y };
+            this._portalDrawNow = { x: hx, y: hy };
+            this._setEvent("PORTAL-BOX EINGERASTET · JETZT ZIEHEN");
+          }
         } else if (this._pinchWasDown && this._portalDrawStart && this._portalDrawNow) {
           const rw = Math.abs(this._portalDrawNow.x - this._portalDrawStart.x);
           const rh = Math.abs(this._portalDrawNow.y - this._portalDrawStart.y);
