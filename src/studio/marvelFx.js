@@ -75,10 +75,10 @@ export const WELT_SPECS = {
     // (1 = genau Stirn bis Kinn). Unter 1, weil Kapuze, Schultern und Ruestung der Figur viel breiter sind als ein Mensch:
     // mit 1 wirkt sie im Verhaeltnis zum eigenen Koerper zu gross.
     maskeHoehe: 0.227,
-    kopfMass: 0.86,
+    kopfMass: 0.74,
     // Wie weit die Maske unter der Gesichtsmitte sitzt (in Gesichtshoehen). Die Figur traegt den Kopf tief zwischen den
     // Schultern; damit ihre Schultern auf den eigenen liegen, rutscht sie ein Stueck nach unten.
-    versatzY: 0.22,
+    versatzY: 0.3,
   },
 };
 
@@ -343,42 +343,47 @@ export class GraspMarvelFx {
       // Wo steht die Figur? Mit erkanntem Gesicht steht sie GENAU auf dir: ihre Maske liegt auf deinem Gesicht, gleich gross,
       // also liegen Schultern und Brust auf deinen Schultern und deiner Brust. Das Fenster zeigt nur den Ausschnitt,
       // den du aufziehst. Ist das Gesicht kurz verdeckt (Haende davor), bleibt die Figur stehen, wo sie zuletzt stand.
+      // Die Figur hat EINE Groesse und EINEN Platz, egal wohin das Fenster gezogen wird. Hat die Kamera das Gesicht einmal
+      // gesehen, bleibt sie dort stehen, auch wenn die Haende es verdecken. Zieht man das Fenster nach unten, kommt die Ruestung.
       let ziel;
-      const verankert = !!facePose || (!!this._filmPos?.anker && now - (this._filmAnkerZeit || 0) < 6000);
+      const verankert = !!facePose || !!this._filmPos?.anker;
       if (facePose) {
-        // figurMass / figurVersatz: im Studio mit + / - und Pfeil hoch / runter nachstellbar
         const mass = this.figurMass ?? WELT_SPECS.doom.kopfMass;
         const versatz = this.figurVersatz ?? WELT_SPECS.doom.versatzY;
         ziel = { x: facePose.cx, y: facePose.cy + facePose.faceH * versatz, s: (facePose.faceH * mass) / (ih * WELT_SPECS.doom.maskeHoehe), r: clamp(facePose.roll, -0.35, 0.35) * 0.6 };
-        this._filmAnkerZeit = now;
       } else if (verankert) {
         ziel = { ...this._filmPos };
       } else {
-        // Ganz ohne Gesicht: die Maske sitzt im oberen Teil des Fensters, das Bild fuellt es
+        // Noch nie ein Gesicht gesehen: die Maske sitzt im oberen Teil des Fensters, das Bild fuellt es
         ziel = { x: fx, y: b.minY + b.h * 0.4, s: Math.max((b.w * 1.16) / iw, (b.h * 1.3) / ih), r: 0 };
       }
-      // Wechsel zwischen „am Fenster“ und „auf dem Koerper“: springen statt hinueberwandern
       if (this._filmPos == null || !!this._filmPos.anker !== verankert) this._filmPos = { ...ziel };
       const pos = this._filmPos;
       pos.x += (ziel.x - pos.x) * 0.3;
       pos.y += (ziel.y - pos.y) * 0.3;
-      pos.s += (ziel.s - pos.s) * 0.2;
+      // Die Groesse folgt nur echten Aenderungen (naeher an die Kamera, weiter weg), nicht dem Zittern der Erkennung
+      if (Math.abs(ziel.s / pos.s - 1) > 0.04) pos.s += (ziel.s - pos.s) * 0.12;
       pos.r += (ziel.r - pos.r) * 0.2;
       pos.anker = verankert;
-      // Das Bild darf nie eine Luecke im Fenster lassen: reicht es an einer Kante nicht, wird es gerade so viel groesser.
-      const rand = Math.abs(Math.sin(pos.r)) * Math.max(b.w, b.h) * 0.6 + 2;
-      const noetig = Math.max(
-        (pos.x - (b.minX - rand)) / (iw * fok.x),
-        ((b.maxX + rand) - pos.x) / (iw * (1 - fok.x)),
-        (pos.y - (b.minY - rand)) / (ih * fok.y),
-        ((b.maxY + rand) - pos.y) / (ih * (1 - fok.y))
-      );
-      const scale = Math.max(pos.s, noetig) * atem;
+      const scale = pos.s * atem;
       const dw = iw * scale, dh = ih * scale;
+      const x0 = -dw * fok.x, y0 = -dh * fok.y;
       ctx.save();
       ctx.translate(pos.x, pos.y);
       ctx.rotate(pos.r);
-      ctx.drawImage(film, -dw * fok.x, -dh * fok.y, dw, dh);
+      // Reicht das Fenster ueber das Bild hinaus, laeuft dessen Rand weiter (Nebel links, rechts, oben; unten ins Dunkel).
+      // Das Bild selbst wird nie groesser gezogen.
+      const E = 4000;
+      ctx.drawImage(film, 0, 0, iw, 2, x0 - E, y0 - E, dw + 2 * E, E + 1);
+      ctx.drawImage(film, 0, ih - 2, iw, 2, x0 - E, y0 + dh - 1, dw + 2 * E, E);
+      ctx.drawImage(film, 0, 0, 2, ih, x0 - E, y0, E + 1, dh);
+      ctx.drawImage(film, iw - 2, 0, 2, ih, x0 + dw - 1, y0, E, dh);
+      ctx.drawImage(film, x0, y0, dw, dh);
+      const dunkel = ctx.createLinearGradient(0, y0 + dh * 0.9, 0, y0 + dh + dh * 0.18);
+      dunkel.addColorStop(0, "rgba(2, 8, 5, 0)");
+      dunkel.addColorStop(1, "rgba(2, 8, 5, 0.94)");
+      ctx.fillStyle = dunkel;
+      ctx.fillRect(x0 - E, y0 + dh * 0.9, dw + 2 * E, E);
       ctx.restore();
     }
     ctx.save();
