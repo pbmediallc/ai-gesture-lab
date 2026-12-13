@@ -919,9 +919,10 @@ export class GraspMarvelFx {
     const mapped = hands.map((lm) => lm.map((p) => ({ x: dx + (1 - p.x) * dw, y: dy + p.y * dh, z: p.z || 0 })));
 
     // 1. Handflaechen-Gimmicks pro Hand (Repulsor / Mandala)
-    // Waren die Haende laenger als eine gute Sekunde weg, beginnt die Vorfuehrung von vorn (Siegel wieder ungeweckt)
-    if (now - (this._handZuletzt ?? now) > 1200) this._siegelScharf = [];
-    this._handZuletzt = now;
+    // Jede Hand hat eine Spur (ueber ihre Lage wiedererkannt): daran haengt, ob ihr Siegel geweckt ist. So rutscht das
+    // nicht auf die andere Hand, wenn eine zweite ins Bild kommt. Eine Spur ohne Hand verfaellt nach gut einer Sekunde.
+    this._spuren = (this._spuren || []).filter((s) => now - s.t < 1200);
+    const freieSpuren = new Set(this._spuren);
     for (let i = 0; i < mapped.length; i++) {
       const pts = mapped[i];
       const m = metricsList?.[i];
@@ -936,11 +937,22 @@ export class GraspMarvelFx {
       const griff = Math.hypot(pts[4].x - pts[8].x, pts[4].y - pts[8].y) / handScale; // Daumen- zu Zeigefingerspitze, in Handlaengen
       const keinGriff = clamp((griff - 0.3) / 0.3, 0, 1);
       const dreiOffen = clamp((ho.drei - 0.2) / 0.3, 0, 1);
-      // Das Siegel muss erst geweckt werden: eine offene Hand allein zeigt nichts. Erst die Faust macht die Hand scharf,
-      // beim Oeffnen waechst das Siegel dann heraus. Scharf bleibt sie, bis die Haende das Bild verlassen.
-      if (!this._siegelScharf) this._siegelScharf = [];
-      if (ho.offen < 0.16) this._siegelScharf[i] = true;
-      const roh = opts.portalQuad || !this._siegelScharf[i] ? 0 : ho.offen * keinGriff * dreiOffen;
+      // Das Siegel muss bewusst geweckt werden. Eine offene Hand allein zeigt nichts, eine Hand, die etwas haelt, auch nicht.
+      // Wecken heisst: Handflaeche zur Kamera, alle vier Finger eingerollt, kurz gehalten (Faust), und dann oeffnen.
+      let spur = null, naechste = Infinity;
+      for (const s of freieSpuren) { const d = Math.hypot(s.x - palmX, s.y - palmY); if (d < naechste) { naechste = d; spur = s; } }
+      if (!spur || naechste > Math.max(w, h) * 0.22) { spur = { scharf: false, faustSeit: 0, faustBis: 0 }; this._spuren.push(spur); }
+      else freieSpuren.delete(spur);
+      spur.x = palmX; spur.y = palmY; spur.t = now;
+      const zugewandt = Math.hypot(pts[17].x - pts[5].x, pts[17].y - pts[5].y) / (handScale * 0.72) > 0.7;
+      const faust = ho.zeige < 0.22 && ho.drei < 0.16 && zugewandt;
+      if (faust) { if (!spur.faustSeit) spur.faustSeit = now; if (now - spur.faustSeit > 280) spur.faustBis = now; }
+      else spur.faustSeit = 0;
+      if (!spur.scharf && spur.faustBis) {
+        if (now - spur.faustBis > 1800) spur.faustBis = 0; // Faust ohne Oeffnen: verfaellt
+        else if (ho.offen > 0.45 && zugewandt) spur.scharf = true;
+      }
+      const roh = opts.portalQuad || !spur.scharf ? 0 : ho.offen * keinGriff * dreiOffen;
       if (!this._siegel) this._siegel = [];
       const alt = this._siegel[i] ?? roh;
       // Ist das Fenster offen, ist das Siegel sofort weg (kein Nachleuchten neben dem Rahmen)
