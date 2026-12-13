@@ -1747,7 +1747,8 @@ export class GraspStudio {
 
     // Klare Beschriftung: Komfortfeld innen -> 100 % Display-Rand aussen
     const prof = (this.sensor?.reachProfile || "normal").toUpperCase();
-    const tag = `HAND-KOMFORTFELD · ${prof} (${Math.round((reach.xMax - reach.xMin) * 100)}% × ${Math.round((reach.yMax - reach.yMin) * 100)}%)  →  ERREICHT 100 % BILDSCHIRMRAND`;
+    // Der Kasten ist kein zweiter Rahmen, sondern der Teil des Kamerabilds, in dem die Hand arbeitet. Das steht im Bild.
+    const tag = `IN DIESEM FELD BEWEGT SICH DEINE HAND VOR DER KAMERA (${prof} · ${Math.round((reach.xMax - reach.xMin) * 100)} % × ${Math.round((reach.yMax - reach.yMin) * 100)} % DES KAMERABILDS)  →  ES WIRD AUF DEN GANZEN BILDSCHIRM GEDEHNT: FELD-ECKE = BILDSCHIRM-ECKE`;
     ctx.font = "600 9.5px 'Share Tech Mono', monospace";
     ctx.textAlign = "center";
     ctx.fillStyle = `rgba(${hiRgb}, 0.90)`;
