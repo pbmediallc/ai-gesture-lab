@@ -361,13 +361,16 @@ export class GraspMarvelFx {
       }
       if (this._filmPos == null || !!this._filmPos.anker !== verankert) this._filmPos = { ...ziel };
       const pos = this._filmPos;
-      pos.x += (ziel.x - pos.x) * 0.3;
-      pos.y += (ziel.y - pos.y) * 0.3;
+      // Lage: kleines Zittern der Gesichtserkennung bewegt die Figur nicht, echte Bewegung zieht sie ruhig nach
+      const weg = Math.hypot(ziel.x - pos.x, ziel.y - pos.y);
+      const zug = weg < 6 ? 0.04 : weg < 30 ? 0.15 : 0.3;
+      pos.x += (ziel.x - pos.x) * zug;
+      pos.y += (ziel.y - pos.y) * zug;
       // Die Groesse folgt nur echten Aenderungen (naeher an die Kamera, weiter weg), nicht dem Zittern der Erkennung
-      if (Math.abs(ziel.s / pos.s - 1) > 0.04) pos.s += (ziel.s - pos.s) * 0.12;
-      pos.r += (ziel.r - pos.r) * 0.25;
-      pos.gier = (pos.gier || 0) + ((ziel.gier || 0) - (pos.gier || 0)) * 0.25;
-      pos.nick = (pos.nick || 0) + ((ziel.nick || 0) - (pos.nick || 0)) * 0.25;
+      if (Math.abs(ziel.s / pos.s - 1) > 0.08) pos.s += (ziel.s - pos.s) * 0.08;
+      pos.r += (ziel.r - pos.r) * 0.14;
+      pos.gier = (pos.gier || 0) + ((ziel.gier || 0) - (pos.gier || 0)) * 0.14;
+      pos.nick = (pos.nick || 0) + ((ziel.nick || 0) - (pos.nick || 0)) * 0.14;
       pos.anker = verankert;
       const scale = pos.s * atem;
       const dw = iw * scale, dh = ih * scale;
@@ -511,9 +514,9 @@ export class GraspMarvelFx {
   }
 
   /**
-   * Der Rahmen zwischen beiden Haenden: die vier Fingerspitzen (Daumen und Zeigefinger jeder Hand) SIND die vier Ecken.
-   * Haende auseinander = breiter, Daumen und Zeigefinger auseinander = hoeher. Nichts wird gedreht oder begradigt.
-   * Die Ecken werden rund um ihre Mitte sortiert, deshalb klappt der Rahmen beim Ueberkreuzen der Haende nicht um.
+   * Der Rahmen zwischen beiden Haenden: ein gerades Rechteck, das die vier Fingerspitzen (Daumen und Zeigefinger jeder
+   * Hand) umschliesst. Haende auseinander = breiter, hoeher oder tiefer greifen = hoeher. Nichts wird gedreht.
+   * Beim Ueberkreuzen der Haende klappt nichts um.
    */
   computeHandPortalQuad(hands, w, h, coverRect = null) {
     if (!Array.isArray(hands) || hands.length < 2) return null;
@@ -544,11 +547,13 @@ export class GraspMarvelFx {
     const roh = [...seiten[0], ...seiten[1]];
     const cx = (roh[0].x + roh[1].x + roh[2].x + roh[3].x) * 0.25;
     const cy = (roh[0].y + roh[1].y + roh[2].y + roh[3].y) * 0.25;
-    // Rund um die Mitte sortiert (im Uhrzeigersinn), Start oben links: nie verdreht, egal welche Hand wo ist
-    const sortiert = roh.slice().sort((p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx));
-    let start = 0, best = Infinity;
-    for (let i = 0; i < 4; i++) { const wert = sortiert[i].x + sortiert[i].y; if (wert < best) { best = wert; start = i; } }
-    let pts = [0, 1, 2, 3].map((i) => sortiert[(start + i) % 4]);
+    // Immer ein gerades Rechteck: es umschliesst die vier Fingerspitzen. Haende auseinander = breiter, hoeher oder tiefer
+    // greifen = hoeher. Die Form kann nicht zum Dreieck oder Trapez zusammenfallen, egal was einzelne Finger tun.
+    let minX0 = Infinity, maxX0 = -Infinity, minY0 = Infinity, maxY0 = -Infinity;
+    for (const q of roh) { if (q.x < minX0) minX0 = q.x; if (q.x > maxX0) maxX0 = q.x; if (q.y < minY0) minY0 = q.y; if (q.y > maxY0) maxY0 = q.y; }
+    if (maxY0 - minY0 < 40) { const m = (minY0 + maxY0) / 2; minY0 = m - 20; maxY0 = m + 20; }
+    if (maxX0 - minX0 < 40) { const m = (minX0 + maxX0) / 2; minX0 = m - 20; maxX0 = m + 20; }
+    let pts = [{ x: minX0, y: minY0 }, { x: maxX0, y: minY0 }, { x: maxX0, y: maxY0 }, { x: minX0, y: maxY0 }];
     // Die Ecken folgen den Fingerspitzen weich: das Zittern der Erkennung wackelt nicht mehr am Rahmen, echte Bewegung
     // kommt trotzdem sofort an (grosse Spruenge werden nicht geglaettet).
     const jetzt = typeof performance !== "undefined" ? performance.now() : Date.now();
