@@ -12,7 +12,7 @@ Das Lab gibt es in zwei Formen: als **Mac-App** zum Doppelklicken und als **dies
 
 ### Mac-App
 
-`AI-Gesture-Lab.dmg` öffnen, die App in „Programme“ ziehen, starten. Beim ersten Mal fragt macOS nach der Kamera. Die App ist signiert und von Apple notarisiert und läuft ganz ohne Netz.
+`AI-Gesture-Lab.dmg` von der [Release-Seite](https://github.com/pbmediallc/ai-gesture-lab/releases/latest) laden, öffnen, die App in „Programme“ ziehen, starten. Beim ersten Mal fragt macOS nach der Kamera. Die App ist signiert und von Apple notarisiert und läuft ganz ohne Netz.
 
 Im Menü **Lab** findest du den Start-Assistenten, das Studio, den Kern, den Farbwechsel und den Ordner mit deinen Aufnahmen (`Filme/AI Gesture Lab`).
 
@@ -21,7 +21,7 @@ Im Menü **Lab** findest du den Start-Assistenten, das Studio, den Kern, den Far
 Du brauchst nur Chrome (oder Edge, Safari, Firefox) und einen kleinen lokalen Webserver, weil Kamera und JavaScript-Module nicht von `file://` laufen:
 
 ```bash
-git clone <adresse-dieses-repos> ai-gesture-lab
+git clone https://github.com/pbmediallc/ai-gesture-lab.git
 cd ai-gesture-lab
 python3 -m http.server 8080
 ```
@@ -171,6 +171,7 @@ Braucht Xcode. Zum Signieren und Notarisieren brauchst du ein eigenes Zertifikat
 
 ## Technik und Rechte
 
+- Der Code steht unter der **MIT-Lizenz** (siehe `LICENSE`): nutzen, umbauen, weitergeben, alles erlaubt, solange der Lizenztext dabeibleibt.
 - Hand- und Gesichtserkennung: [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) von Google, Apache 2.0.
 - Schriften in `assets/fonts/`: Rajdhani, Share Tech Mono, Orbitron, Noto Sans Runic, alle SIL Open Font License.
 - Alles andere ist reines JavaScript auf einem 2D-Canvas, ohne Framework und ohne Build-Schritt.
