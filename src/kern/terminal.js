@@ -1,4 +1,4 @@
-// M.E.R.A. AI GESTURE LAB — das Code-Terminal (Taste T).
+// AI GESTURE LAB — das Code-Terminal (Taste T).
 // Ein kompaktes Glasfenster in der Ecke unten links: oben schreibt sich der Kern des Labors selbst,
 // darunter laufen die Messwerte der Haende live mit.
 // Bewusst auf dem Canvas gezeichnet: es ist Teil des Bildes, wird von der Aufnahme (Taste R) mit erfasst
@@ -140,7 +140,6 @@ export class Terminal {
     ctx.textBaseline = "alphabetic";
     ctx.textAlign = "left";
     ctx.font = `700 ${Math.round(fs * 0.86)}px ${fam}`;
-    const name = stand.gold ? "A.M.B.E.R." : "M.E.R.A.";
     const ky = y0 + Math.round(fs * 2.05);
     const blink = Math.sin(now * 0.008) > 0;
     ctx.fillStyle = `rgb(${blink ? hiRgb : rxRgb})`;
@@ -148,7 +147,7 @@ export class Terminal {
     ctx.arc(x0 + innen + 4, ky - fs * 0.3, 3, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = `rgba(${hiRgb}, 0.96)`;
-    ctx.fillText(`${name} AI GESTURE LAB`, x0 + innen + 15, ky);
+    ctx.fillText("AI GESTURE LAB", x0 + innen + 15, ky);
     ctx.textAlign = "right";
     ctx.fillStyle = `rgba(${rxRgb}, 0.55)`;
     ctx.fillText("gesture_lab.js", x0 + pw - innen, ky);

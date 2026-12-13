@@ -1,4 +1,4 @@
-// M.E.R.A. AI GESTURE LAB — die Effekte.
+// AI GESTURE LAB — die Effekte.
 // Alles laeuft auf einem 2D-Canvas ueber dem gespiegelten Kamerabild. Keine Abhaengigkeiten.
 //
 //   handOffenheit(lm)            wie weit ist eine Hand offen (0 Faust … 1 gestreckt)

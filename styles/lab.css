@@ -1,0 +1,54 @@
+/* AI GESTURE LAB · styles/lab.css — Grundlage: Schriften, Farbwelt, Seite.
+   Die Farbwelt sind drei Variablen am <body>. Wer eine eigene Farbe will, ändert nur diese Werte. */
+
+@font-face{font-family:'Share Tech Mono';font-weight:400;font-display:swap;src:url(../assets/fonts/share-tech-mono.woff2) format('woff2')}
+@font-face{font-family:'Rajdhani';font-weight:500;font-display:swap;src:url(../assets/fonts/rajdhani-500.woff2) format('woff2')}
+@font-face{font-family:'Rajdhani';font-weight:600;font-display:swap;src:url(../assets/fonts/rajdhani-600.woff2) format('woff2')}
+@font-face{font-family:'Rajdhani';font-weight:700;font-display:swap;src:url(../assets/fonts/rajdhani-700.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:500 900;font-display:swap;src:url(../assets/fonts/orbitron.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans Runic';font-weight:400;font-display:swap;src:url(../assets/fonts/noto-sans-runic.woff2) format('woff2')}
+
+body{
+  /* M.E.R.A. Cyan */
+  --rx-rgb:87,240,255;
+  --rx-hi-rgb:169,247,255;
+  --sig-green-rgb:33,208,122;
+  --panel-bg:#0a131e;
+  --text-dim:#9fb0bd;
+}
+body.theme-gold{
+  /* A.M.B.E.R. Gold */
+  --rx-rgb:255,181,46;
+  --rx-hi-rgb:255,226,152;
+  --panel-bg:#17110a;
+  --text-dim:#bdb09f;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#03070d;color:#eaf6ff;overflow:hidden;
+  font-family:'Rajdhani',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit}
+[hidden]{display:none !important}
+
+/* Vorhang, bis Skript und Schriften da sind */
+#vorhang{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;justify-items:center;gap:18px;
+  background:radial-gradient(900px 600px at 50% 46%,rgba(var(--rx-rgb),.08),transparent 70%),#03070d}
+#vorhang b{font-family:'Share Tech Mono',monospace;font-weight:400;font-size:13px;letter-spacing:.34em;
+  color:rgb(var(--rx-hi-rgb));text-shadow:0 0 22px rgba(var(--rx-rgb),.6)}
+#vorhang i{width:160px;height:1.5px;overflow:hidden;background:rgba(var(--rx-rgb),.16);position:relative}
+#vorhang i::after{content:"";position:absolute;inset:0;width:40%;
+  background:linear-gradient(90deg,transparent,rgb(var(--rx-hi-rgb)),transparent);animation:vorhangLauf 1.1s linear infinite}
+@keyframes vorhangLauf{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+
+/* Im Lab ist das Studio die Seite selbst: kleine Schirme bekommen eine scrollbare Fußleiste statt Überlauf */
+@media(max-width:1100px){
+  .gs-steps{grid-template-columns:repeat(3,1fr)}
+  .gs-foot-top{flex-wrap:wrap}
+  .gs-modes{flex-wrap:wrap}
+  .gs-rail{flex-wrap:wrap}
+}
+@media(max-width:720px){
+  .gs-chrome{padding:12px}
+  .gs-header{flex-direction:column}
+  .gs-scope,.gs-feed,.gs-steps{display:none}
+}

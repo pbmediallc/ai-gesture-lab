@@ -1,0 +1,121 @@
+/* AI GESTURE LAB · styles/assistent.css — der Start-Assistent.
+   Die Kamera füllt den Schirm; links liegt eine Glaskarte mit dem Schritt, oben die Schrittleiste. */
+
+.la{position:fixed;inset:0;z-index:99996;display:none;opacity:0;transition:opacity .28s ease;
+  font-family:'Rajdhani',system-ui,sans-serif;user-select:none;-webkit-user-select:none;color:#eaf6ff}
+.la.ist-offen{display:block;opacity:1}
+.la-bild{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* dunkelt nur den Kopf ab; das Kamerabild liegt rechts neben der Karte (siehe assistent.js, Bühne) */
+.la-schleier{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(2,6,12,.7) 0,rgba(2,6,12,0) 16%)}
+
+.la-kopf{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:20px 26px}
+.la-marke{display:flex;flex-direction:column;gap:4px;min-width:0}
+.la-marke b{font-family:'Share Tech Mono',monospace;font-weight:400;font-size:13px;letter-spacing:.26em;white-space:nowrap;
+  color:rgb(var(--rx-hi-rgb));text-shadow:0 0 16px rgba(var(--rx-rgb),.5)}
+.la-marke span{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.24em;color:rgba(255,255,255,.46)}
+.la-kopf-r{display:flex;gap:8px;flex:none}
+
+.la-schritte{display:flex;gap:6px;padding:5px;border-radius:999px;
+  background:rgba(5,11,20,.62);border:1px solid rgba(var(--rx-rgb),.2);
+  backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.la-pille{appearance:none;cursor:pointer;display:flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;
+  background:transparent;border:1px solid transparent;color:rgba(255,255,255,.5);
+  font-family:'Share Tech Mono',monospace;font-size:9.5px;letter-spacing:.16em;white-space:nowrap;transition:all .18s ease}
+.la-pille i{font-style:normal;color:rgba(var(--rx-rgb),.62)}
+.la-pille:hover{color:#fff}
+.la-pille.ist-fertig{color:rgb(var(--sig-green-rgb))}
+.la-pille.ist-fertig i{color:rgb(var(--sig-green-rgb))}
+.la-pille.ist-fertig i::before{content:"✓ "}
+.la-pille.ist-hier{color:#fff;background:rgba(var(--rx-rgb),.18);border-color:rgba(var(--rx-hi-rgb),.72);
+  box-shadow:0 0 20px -6px rgba(var(--rx-rgb),.7)}
+.la-pille.ist-hier i{color:rgb(var(--rx-hi-rgb))}
+
+.la-knopf{appearance:none;cursor:pointer;padding:8px 14px;border-radius:999px;
+  background:rgba(6,13,22,.66);border:1px solid rgba(var(--rx-hi-rgb),.32);color:rgb(var(--rx-hi-rgb));
+  font-family:'Share Tech Mono',monospace;font-size:9.5px;letter-spacing:.16em;white-space:nowrap;transition:all .16s ease;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.la-knopf:hover:not(:disabled){background:rgba(var(--rx-rgb),.18);color:#fff;border-color:rgba(var(--rx-hi-rgb),.7)}
+.la-knopf:disabled{opacity:.3;cursor:default}
+
+.la-karte{position:absolute;z-index:2;left:26px;top:50%;transform:translateY(-46%);
+  width:min(430px,calc(100vw - 52px));max-height:calc(100vh - 130px);overflow:auto;
+  display:flex;flex-direction:column;gap:14px;padding:26px 26px 20px;border-radius:22px;
+  background:
+    linear-gradient(155deg,rgba(255,255,255,.07),rgba(var(--rx-hi-rgb),.03) 28%,transparent 54%),
+    linear-gradient(180deg,color-mix(in srgb,var(--panel-bg) 82%,transparent),rgba(5,10,18,.84));
+  backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
+  border:1px solid rgba(var(--rx-rgb),.34);
+  box-shadow:0 46px 120px -28px rgba(0,0,0,.96),0 0 72px -22px rgba(var(--rx-rgb),.46),
+    inset 0 1px 0 rgba(var(--rx-hi-rgb),.3),inset 0 -1px 0 rgba(var(--rx-rgb),.14)}
+.la-karte::before{content:"";position:absolute;left:16%;right:16%;top:-1px;height:1.5px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(var(--rx-hi-rgb),.9),transparent)}
+.la-ecke{position:absolute;width:16px;height:16px;pointer-events:none;border:1.6px solid rgba(var(--rx-hi-rgb),.74)}
+.la-ecke.ol{top:10px;left:10px;border-right:none;border-bottom:none;border-radius:4px 0 0 0}
+.la-ecke.or{top:10px;right:10px;border-left:none;border-bottom:none;border-radius:0 4px 0 0}
+.la-ecke.ul{bottom:10px;left:10px;border-right:none;border-top:none;border-radius:0 0 0 4px}
+.la-ecke.ur{bottom:10px;right:10px;border-left:none;border-top:none;border-radius:0 0 4px 0}
+
+.la-nr{font-family:'Share Tech Mono',monospace;font-size:9.5px;letter-spacing:.24em;color:rgba(var(--rx-hi-rgb),.72)}
+.la-titel{margin:0;font-size:34px;font-weight:700;line-height:1.02;letter-spacing:.01em;color:#fff;
+  text-shadow:0 0 26px rgba(var(--rx-rgb),.42)}
+.la-text{margin:0;font-size:16.5px;font-weight:500;line-height:1.42;color:rgba(234,246,255,.8)}
+
+.la-demo{width:100%;height:auto;aspect-ratio:720/380;display:block;border-radius:14px;
+  background:
+    radial-gradient(60% 80% at 50% 55%,rgba(var(--rx-rgb),.12),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(var(--rx-rgb),.045) 0 1px,transparent 1px 22px),
+    repeating-linear-gradient(90deg,rgba(var(--rx-rgb),.045) 0 1px,transparent 1px 22px),
+    rgba(2,7,13,.6);
+  border:1px solid rgba(var(--rx-rgb),.2)}
+
+.la-tun{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:12px;
+  background:rgba(var(--rx-rgb),.09);border:1px solid rgba(var(--rx-rgb),.26);
+  font-size:15px;font-weight:600;line-height:1.3;color:#fff}
+.la-punkt{flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:rgb(var(--rx-hi-rgb));
+  box-shadow:0 0 10px rgb(var(--rx-rgb));animation:laPuls 1.5s ease-in-out infinite}
+@keyframes laPuls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.72)}}
+.la-tun[data-lage="fertig"]{background:rgba(var(--sig-green-rgb),.13);border-color:rgba(var(--sig-green-rgb),.6);color:rgb(var(--sig-green-rgb))}
+.la-tun[data-lage="fertig"] .la-punkt{background:rgb(var(--sig-green-rgb));box-shadow:0 0 10px rgb(var(--sig-green-rgb));animation:none}
+.la-tun[data-lage="fehler"]{background:rgba(255,93,108,.12);border-color:rgba(255,93,108,.5);color:#ffc9cf;font-weight:500}
+.la-tun[data-lage="fehler"] .la-punkt{background:#ff5d6c;box-shadow:0 0 10px #ff5d6c;animation:none}
+
+.la-mess{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+  font-family:'Share Tech Mono',monospace;font-size:9.5px;letter-spacing:.16em;color:rgba(255,255,255,.58)}
+.la-mess i{height:4px;border-radius:999px;background:rgba(var(--rx-rgb),.16);overflow:hidden}
+.la-mess b{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,rgb(var(--rx-rgb)),rgb(var(--rx-hi-rgb)));box-shadow:0 0 12px rgb(var(--rx-rgb));transition:width .12s linear}
+.la-mess em{font-style:normal;font-size:12px;letter-spacing:.06em;color:rgb(var(--rx-hi-rgb));min-width:5ch;text-align:right}
+
+.la-tasten{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
+.la-tasten div{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500;color:rgba(234,246,255,.78)}
+.la-tasten kbd{flex:none;min-width:52px;text-align:center;padding:4px 8px;border-radius:7px;
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#fff;
+  background:rgba(var(--rx-rgb),.16);border:1px solid rgba(var(--rx-hi-rgb),.42)}
+
+.la-fuss{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding-top:14px;
+  border-top:1px solid rgba(var(--rx-rgb),.16)}
+.la-haupt{appearance:none;cursor:pointer;padding:13px 24px;border-radius:999px;border:0;
+  font-family:'Share Tech Mono',monospace;font-size:11.5px;letter-spacing:.2em;color:#02070d;
+  background:linear-gradient(135deg,rgb(var(--rx-hi-rgb)),rgb(var(--rx-rgb)));
+  box-shadow:0 0 34px -4px rgba(var(--rx-rgb),.75),inset 0 1px 0 rgba(255,255,255,.6);transition:all .16s ease}
+.la-haupt:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 44px -2px rgba(var(--rx-rgb),.95),inset 0 1px 0 rgba(255,255,255,.6)}
+.la-haupt:disabled{opacity:.55;cursor:default}
+.la-haupt.ist-leise{color:rgb(var(--rx-hi-rgb));background:rgba(var(--rx-rgb),.1);
+  box-shadow:inset 0 0 0 1px rgba(var(--rx-hi-rgb),.4)}
+
+@media(max-width:1180px){
+  .la-schritte .la-pille span{display:none}
+  .la-pille{padding:7px 10px}
+}
+@media(max-width:760px){
+  .la-kopf{flex-wrap:wrap;padding:14px}
+  .la-schritte{order:3;width:100%;justify-content:space-between}
+  .la-karte{left:14px;right:14px;width:auto;top:auto;bottom:14px;transform:none;max-height:62vh;padding:20px 18px 16px}
+  .la-titel{font-size:26px}
+  .la-demo{display:none}
+  .la-schleier{background:linear-gradient(0deg,rgba(2,6,12,.86) 0,rgba(2,6,12,0) 70%),linear-gradient(180deg,rgba(2,6,12,.7) 0,rgba(2,6,12,0) 22%)}
+}
+@media(prefers-reduced-motion:reduce){.la-punkt{animation:none}}

@@ -1,4 +1,4 @@
-// M.E.R.A. AI GESTURE LAB — Kamera, Hand-Erkennung und die Bildschleife.
+// AI GESTURE LAB — Kamera, Hand-Erkennung und die Bildschleife.
 // Hand-Erkennung: MediaPipe Tasks Vision (laeuft im Browser, kein Server).
 import { GestureFx, handOffenheit } from "./fx.js";
 import { Terminal } from "./terminal.js";

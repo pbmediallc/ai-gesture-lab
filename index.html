@@ -3,50 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>M.E.R.A. AI GESTURE LAB</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<style>
-  :root { --rx: 87, 240, 255; --hi: 169, 247, 255; }
-  body.gold { --rx: 255, 181, 46; --hi: 255, 226, 152; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #02060b; color: rgb(var(--hi)); font-family: 'Share Tech Mono', 'SF Mono', Menlo, monospace; overflow: hidden; }
-  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
-  video { display: none; }
-  #leiste { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px 10px; border-radius: 999px;
-    background: rgba(4, 10, 18, 0.55); border: 1px solid rgba(var(--rx), 0.35); backdrop-filter: blur(14px); z-index: 2; transition: opacity .25s; }
-  body.ruhig #leiste { opacity: 0; pointer-events: none; }
-  #leiste button { font: inherit; font-size: 12px; letter-spacing: .08em; color: rgb(var(--hi)); background: transparent; border: 1px solid rgba(var(--rx), 0.3);
-    border-radius: 999px; padding: 7px 12px; cursor: pointer; }
-  #leiste button.an { background: rgba(var(--rx), 0.18); border-color: rgb(var(--rx)); box-shadow: 0 0 14px rgba(var(--rx), 0.35); }
-  #start { position: fixed; inset: 0; display: grid; place-items: center; z-index: 3; background: radial-gradient(circle at 50% 40%, #071421, #02060b 70%); text-align: center; padding: 24px; }
-  #start h1 { font-size: clamp(22px, 4vw, 40px); letter-spacing: .12em; margin: 0 0 10px; text-shadow: 0 0 24px rgba(var(--rx), 0.6); }
-  #start p { color: rgba(var(--rx), 0.75); max-width: 46ch; margin: 0 auto 26px; line-height: 1.6; font-size: 14px; }
-  #start button { font: inherit; font-size: 15px; letter-spacing: .12em; color: #02060b; background: rgb(var(--rx)); border: 0; border-radius: 999px; padding: 14px 30px; cursor: pointer;
-    box-shadow: 0 0 32px rgba(var(--rx), 0.55); }
-  #meldung { margin-top: 18px; min-height: 1.4em; font-size: 13px; color: rgb(var(--hi)); }
-</style>
+<meta name="color-scheme" content="dark">
+<title>AI Gesture Lab</title>
+<meta name="description" content="Runen auf der Handfläche, ein Fenster zwischen den Händen, Masken, Hologramme. Nur mit der Webcam, alles im Browser.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="styles/lab.css">
+<link rel="stylesheet" href="styles/studio.css">
+<link rel="stylesheet" href="styles/assistent.css">
 </head>
 <body>
-<video id="kamera" playsinline muted></video>
-<canvas id="bild"></canvas>
-<div id="leiste">
-  <button data-t="1">1 · DOOM</button>
-  <button data-t="2">2 · HOLOGRAMM</button>
-  <button data-t="3">3 · THRONSAAL</button>
-  <button data-t="t">T · CODE</button>
-  <button data-t="g">G · GOLD</button>
-  <button data-t="r">R · AUFNAHME</button>
-  <button data-t="h">H · LEISTE WEG</button>
-</div>
-<div id="start">
-  <div>
-    <h1>M.E.R.A. AI GESTURE LAB</h1>
-    <p>Offene Hand: Runen. Daumen und Zeigefinger beider Hände: ein Fenster in eine andere Welt. Läuft nur mit deiner Webcam, nichts verlässt deinen Rechner.</p>
-    <button id="los">KAMERA STARTEN</button>
-    <div id="meldung"></div>
-  </div>
-</div>
-<script type="module" src="src/main.js"></script>
+<div id="vorhang"><b>AI GESTURE LAB</b><i></i></div>
+<noscript><p style="padding:40px;font-family:sans-serif">Das Gesture Lab braucht JavaScript.</p></noscript>
+<script type="module" src="src/lab.js"></script>
 </body>
 </html>

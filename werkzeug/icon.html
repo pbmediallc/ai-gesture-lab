@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- AI GESTURE LAB · das App-Symbol. Gezeichnet mit den Zeichnern des Labs, fotografiert mit bildprobe.mjs:
+     node werkzeug/bildprobe.mjs --url http://localhost:8791/werkzeug/icon.html --breite 1024 --hoehe 1024 --durchsichtig --warte 2500 --aus icon.png -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles/lab.css">
+<style>html,body{background:transparent;overflow:hidden}canvas{display:block}</style>
+<canvas id="c" width="1024" height="1024"></canvas>
+<script type="module">
+import { GraspMarvelFx } from "../src/studio/marvelFx.js";
+import { drawHologramHand } from "../src/studio/handRenderer.js";
+await document.fonts.load("40px 'Noto Sans Runic'", "ᚠ");
+const ctx = document.getElementById("c").getContext("2d");
+const S = 1024, rand = 100, k = S - rand * 2, r = 186;
+ctx.beginPath(); ctx.roundRect(rand, rand, k, k, r);
+ctx.save(); ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 28; ctx.shadowOffsetY = 14; ctx.fillStyle = "#03070d"; ctx.fill(); ctx.restore();
+ctx.save(); ctx.clip();
+let g = ctx.createRadialGradient(512, 470, 30, 512, 512, 620);
+g.addColorStop(0, "#0d2a33"); g.addColorStop(0.5, "#061019"); g.addColorStop(1, "#02050a");
+ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+ctx.strokeStyle = "rgba(87,240,255,.06)"; ctx.lineWidth = 2; ctx.beginPath();
+for (let x = rand; x < S; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, S); ctx.moveTo(0, x); ctx.lineTo(S, x); } ctx.stroke();
+const fx = new GraspMarvelFx();
+fx._drawDoomSiegel(ctx, 512, 520, 300, 4200, 1, 0.18, 1);
+const POSE = [[0.50,0.85],[0.39,0.76],[0.30,0.65],[0.23,0.54],[0.17,0.44],[0.41,0.54],[0.38,0.38],[0.36,0.26],[0.34,0.16],[0.50,0.51],[0.50,0.33],[0.50,0.21],[0.50,0.11],[0.58,0.54],[0.60,0.38],[0.62,0.26],[0.63,0.17],[0.66,0.60],[0.71,0.47],[0.74,0.38],[0.77,0.30]];
+const pts = POSE.map(([x, y]) => ({ x: 512 + (x - 0.5) * 640, y: 520 + (y - 0.55) * 640, z: 0 }));
+ctx.lineWidth = 1;
+drawHologramHand(ctx, pts, { mainRgb: "87,240,255", hiRgb: "200,250,255", greenRgb: "33,208,122", t: 900 });
+ctx.restore();
+ctx.beginPath(); ctx.roundRect(rand + 2, rand + 2, k - 4, k - 4, r - 2);
+g = ctx.createLinearGradient(0, rand, 0, S - rand); g.addColorStop(0, "rgba(169,247,255,.75)"); g.addColorStop(0.5, "rgba(87,240,255,.18)"); g.addColorStop(1, "rgba(87,240,255,.4)");
+ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.stroke();
+</script>
