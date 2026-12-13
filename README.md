@@ -85,7 +85,7 @@ Fünf Bereiche, oben umschaltbar:
 |---|---|
 | `1` – `5` | Maske: Iron Man, Dr. Doom, Iron Man + HUD, Doom + Runen, ohne Maske |
 | `F` | Masken-Bereich: nur im Fenster, ganzes Gesicht, halb und halb |
-| `Q` / `E` (oder `[` / `]`, Pfeiltasten) | Optik im Fenster: Marvel-Portal, Thermal, Eis-Cyan, Flüssig-Gold, Röntgen, Holo-Kanten, Smaragd, Lupe |
+| `Q` / `E` (oder `[` / `]`) | Optik im Fenster: Marvel-Portal, Thermal, Eis-Cyan, Flüssig-Gold, Röntgen, Holo-Kanten, Smaragd, Lupe |
 | `P` | Hand-Effekte: alle, nur Portal, Pinch-Boxen, Repulsor, Mandala, Blitz |
 | `V` | Visier auf und zu |
 | `S` | Hand-Skelett: Hologramm, Vektor, aus |

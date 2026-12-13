@@ -288,13 +288,16 @@ export class GraspStudio {
         return;
       }
       if (this._mode !== "marvel") return;
+      // Tastenkürzel des Systems (Cmd, Ctrl, Alt + Taste: Vollbild, Bildschirmfoto, Neu laden …) schalten im Lab nichts um
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k >= "1" && k <= "5") {
         const m = MASK_MODES[Number(k) - 1];
         if (m) this.setMaskMode(m.id);
       } else if (k === "f") this.cycleMaskZone();
-      else if (k === "]" || k === "arrowright" || k === "e") this.cyclePortalShader(1);
-      else if (k === "[" || k === "arrowleft" || k === "q") this.cyclePortalShader(-1);
+      // Optik nur mit Q / E (oder [ ]): die Pfeiltasten gehören der Figur (hoch / runter), links / rechts tun nichts
+      else if (k === "]" || k === "e") this.cyclePortalShader(1);
+      else if (k === "[" || k === "q") this.cyclePortalShader(-1);
       else if (k === "p") this.cyclePowerMode();
       else if (k === "v") this.toggleVisor();
       else if (k === "s") this.cycleHandStyle();
@@ -512,6 +515,12 @@ export class GraspStudio {
     this._visorTarget = 1;
     this._visorProgress = 1;
     this._marvelFx.siegelRuhe();
+    // RESET stellt auch die Marvel-Einstellungen auf den Anfang: Doom, nur im Ausschnitt, Marvel-Portal, alle Effekte
+    this._maskMode = "doom";
+    this._maskZone = "portal";
+    this._portalShader = "marvel";
+    this._powerMode = "all";
+    this._syncMarvelUi();
     this._griff = [false, false];
     this._rahmenBereitBis = 0;
     this._beideGriffSeit = 0;
