@@ -501,7 +501,20 @@ export class GraspMarvelFx {
     const sortiert = roh.slice().sort((p, q) => Math.atan2(p.y - cy, p.x - cx) - Math.atan2(q.y - cy, q.x - cx));
     let start = 0, best = Infinity;
     for (let i = 0; i < 4; i++) { const wert = sortiert[i].x + sortiert[i].y; if (wert < best) { best = wert; start = i; } }
-    const pts = [0, 1, 2, 3].map((i) => sortiert[(start + i) % 4]);
+    let pts = [0, 1, 2, 3].map((i) => sortiert[(start + i) % 4]);
+    // Die Ecken folgen den Fingerspitzen weich: das Zittern der Erkennung wackelt nicht mehr am Rahmen, echte Bewegung
+    // kommt trotzdem sofort an (grosse Spruenge werden nicht geglaettet).
+    const jetzt = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const alt = this._rahmenGlatt;
+    if (alt && jetzt - (this._rahmenGlattZeit || 0) < 250 && pts.every((p, i) => Math.hypot(p.x - alt[i].x, p.y - alt[i].y) < span * 0.35)) {
+      pts = pts.map((p, i) => {
+        const d = Math.hypot(p.x - alt[i].x, p.y - alt[i].y);
+        const k = d < 3 ? 0.12 : d < 14 ? 0.35 : 0.7; // Zittern stark daempfen, Zug fast direkt
+        return { x: alt[i].x + (p.x - alt[i].x) * k, y: alt[i].y + (p.y - alt[i].y) * k };
+      });
+    }
+    this._rahmenGlatt = pts;
+    this._rahmenGlattZeit = jetzt;
 
     const minX = Math.min(...pts.map((p) => p.x)), maxX = Math.max(...pts.map((p) => p.x));
     const minY = Math.min(...pts.map((p) => p.y)), maxY = Math.max(...pts.map((p) => p.y));

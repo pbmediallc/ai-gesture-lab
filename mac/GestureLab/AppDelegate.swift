@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
 
         lade()
         if argumente.contains("--selbsttest") { selbsttest() }
-        if argumente.contains("--pruefbilder") { pruefbilder() }
+        if argumente.contains("--pruefbilder") || UserDefaults.standard.string(forKey: "pruefbilder") != nil { pruefbilder() }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -139,11 +139,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
         NSLog("Aufnahme nicht gespeichert: \(error.localizedDescription)")
     }
 
-    // MARK: Prüfbilder (Start mit `--pruefbilder`: drei Fotos des Fensters pro Sekunde in einen Ordner, die letzte Minute bleibt)
+    // MARK: Prüfbilder (Start mit `--pruefbilder <Ordner>` oder dauerhaft: `defaults write llc.pbmedia.gesturelab pruefbilder <Ordner>`; drei Fotos des Fensters pro Sekunde in einen Ordner, die letzte Minute bleibt)
 
     private func pruefbilder() {
         var ordner = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Movies/AI Gesture Lab/Pruefbilder", isDirectory: true)
         if let i = argumente.firstIndex(of: "--pruefbilder"), argumente.indices.contains(i + 1), argumente[i + 1].hasPrefix("/") { ordner = URL(fileURLWithPath: argumente[i + 1], isDirectory: true) }
+        else if let pfad = UserDefaults.standard.string(forKey: "pruefbilder"), pfad.hasPrefix("/") { ordner = URL(fileURLWithPath: pfad, isDirectory: true) }
         try? FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
         var nr = 0
         Timer.scheduledTimer(withTimeInterval: 0.33, repeats: true) { [weak self] _ in
