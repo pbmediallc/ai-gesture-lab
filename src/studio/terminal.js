@@ -2,7 +2,7 @@
 // Fuer das Reel „AI GESTURE LAB“: ein kompaktes Glasfenster in der Ecke unten links. Darin schreibt sich
 // der echte Kern des Gesture Lab selbst, darunter laufen die Messwerte der Haende LIVE mit (Oeffnung, Siegel, Fenster).
 // Bewusst auf dem Canvas gezeichnet: es ist Teil des Bildes, wird von der Aufnahme (Taste R) mit erfasst
-// und traegt die Farbwelt des Themes (M.E.R.A.-Cyan / A.M.B.E.R.-Gold) statt eines grauen Terminals.
+// und traegt die Farbwelt des Themes (Cyan / Gold) statt eines grauen Terminals.
 
 const CODE = [
   "// gesture_lab.js",

@@ -61,6 +61,13 @@ Die Figur im Fenster steht auf dir: Ihre Maske liegt auf deinem Gesicht, ihre Sc
 
 ![Das Studio mit Menü](docs/vorschau-studio.jpg)
 
+| | |
+|---|---|
+| ![Zeichen in die Luft zeichnen](docs/studio-sigil.jpg) **Sigil:** Zeichen mit dem Pinch in die Luft zeichnen, Karten greifen und ablegen | ![Plasma-Band](docs/studio-plasma.jpg) **Plasma-Band:** Pinch mit beiden Händen spannt ein Energieband |
+| ![Arc Core](docs/studio-core.jpg) **Arc Core:** den Reaktor greifen, mit zwei Händen zoomen und drehen | ![Iron-Man-Welt in Gold](docs/studio-ironman.jpg) **Fenster in Gold:** die Iron-Man-Welt, dein Bild als Hologramm |
+| ![Helm, HUD und Repulsoren](docs/studio-helm.jpg) **Ganzes Gesicht:** Helm, Innenhelm-HUD und Repulsoren in den Handflächen | ![Pinch-Boxen mit Optiken](docs/studio-boxen.jpg) **Pinch-Boxen:** verknüpfte Fenster mit eigener Optik, dazu der Blitzbogen |
+| ![Holo-Kanten im Fenster](docs/studio-optik.jpg) **Optiken:** acht Looks im Fenster, hier Holo-Kanten | ![Übungsfeld](docs/studio-ueben.jpg) **Üben:** Kacheln treffen, Regler ziehen, Karten wischen |
+
 Fünf Bereiche, oben umschaltbar:
 
 | Bereich | Inhalt |
@@ -77,7 +84,7 @@ Fünf Bereiche, oben umschaltbar:
 |---|---|
 | `1` – `5` | Maske: Iron Man, Dr. Doom, Iron Man + HUD, Doom + Runen, ohne Maske |
 | `F` | Masken-Bereich: nur im Fenster, ganzes Gesicht, halb und halb |
-| `Q` / `E` (oder `[` / `]`, Pfeiltasten) | Optik im Fenster: Marvel-Portal, Thermal, Cyan, Gold, Röntgen, Holo-Kanten, Smaragd, Lupe |
+| `Q` / `E` (oder `[` / `]`, Pfeiltasten) | Optik im Fenster: Marvel-Portal, Thermal, Eis-Cyan, Flüssig-Gold, Röntgen, Holo-Kanten, Smaragd, Lupe |
 | `P` | Hand-Effekte: alle, nur Portal, Pinch-Boxen, Repulsor, Mandala, Blitz |
 | `V` | Visier auf und zu |
 | `S` | Hand-Skelett: Hologramm, Vektor, aus |

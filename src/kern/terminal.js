@@ -2,7 +2,7 @@
 // Ein kompaktes Glasfenster in der Ecke unten links: oben schreibt sich der Kern des Labors selbst,
 // darunter laufen die Messwerte der Haende live mit.
 // Bewusst auf dem Canvas gezeichnet: es ist Teil des Bildes, wird von der Aufnahme (Taste R) mit erfasst
-// und traegt die Farbwelt des Themes (M.E.R.A.-Cyan / A.M.B.E.R.-Gold) statt eines grauen Terminals.
+// und traegt die Farbwelt des Themes (Cyan / Gold) statt eines grauen Terminals.
 
 const CODE = [
   "// gesture_lab.js",

@@ -6,7 +6,7 @@
 //             KALIBRIERUNG (Live-Reach-Box auf der Kamera + 4-Ecken-Check + FEIN/NORM/WEIT).
 //   · Vollbild-21-Punkt-Hologramm-Skelett direkt auf deinen echten Haenden + Pinch-Lichtbogen + 2-Hand-Masslinie.
 //   · Live-Pinch-Oszilloskop (Sparkline mit Klick-Schwelle), Live-FPS, Gesten-Event-Feed & 6 Live-Gesten-Kacheln.
-//   · 100 % Theme-synchron (M.E.R.A. Blau & A.M.B.E.R. Gold via --rx-rgb / --rx-hi-rgb / --sig-green-rgb).
+//   · 100 % Theme-synchron (Cyan-Blau & Gold via --rx-rgb / --rx-hi-rgb / --sig-green-rgb).
 
 import { REACH_PROFILES, clamp, dehneReichweite } from "./filter.js";
 import { drawHologramHand } from "./handRenderer.js";
@@ -1128,7 +1128,7 @@ export class GraspStudio {
       handCenters.push(palmC);
       if (drawHandsMode === "off") continue;
       if (drawHandsMode === "vektor") {
-        // Praezises M.E.R.A.- / A.M.B.E.R.-Vektor-Skelett (kein billiges Rot/Neongruen!)
+        // Praezises Cyan-/ Gold-Vektor-Skelett (kein billiges Rot/Neongruen!)
         ctx.save();
         ctx.strokeStyle = `rgba(${rxRgb}, 0.88)`;
         ctx.lineWidth = 1.9;
@@ -1429,7 +1429,7 @@ export class GraspStudio {
       }
     }
 
-    // 4. Iron Man Repulsor + Dr. Strange / Dr. Doom Mandalas + Arkan-Blitzbogen (100 % M.E.R.A. / A.M.B.E.R. Theme-synchron!)
+    // 4. Iron Man Repulsor + Dr. Strange / Dr. Doom Mandalas + Arkan-Blitzbogen (100 % Cyan-/ Gold-Theme-synchron!)
     this._marvelFx.drawHandSuperpowers(ctx, hands, [m, m2], w, h, {
       powerMode: this._powerMode,
       maskMode: this._maskMode,
@@ -1441,7 +1441,7 @@ export class GraspStudio {
       now,
     });
 
-    // 5. Authentisches Marvel Innenhelm-HUD (M.E.R.A. / A.M.B.E.R. / Latveria Arcanum)
+    // 5. Authentisches Marvel Innenhelm-HUD (Cyan-/ Gold-/ Latveria Arcanum)
     this._marvelFx.drawHelmetHud(ctx, w, h, this._maskMode, facePose, now, { themeTone, rxRgb, hiRgb });
   }
 

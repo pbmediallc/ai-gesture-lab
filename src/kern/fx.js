@@ -48,9 +48,9 @@ function buildLut(stops) {
   return lut;
 }
 
-// ── 100 % M.E.R.A. & A.M.B.E.R. abgestimmte Farbtabellen (KEIN billiges Regenbogen-/Neon-RGB!) ──
+// ── 100 % Cyan-& Gold-abgestimmte Farbtabellen (KEIN billiges Regenbogen-/Neon-RGB!) ──
 const SHADER_LUTS = {
-  // M.E.R.A. Ice-Reactor Thermal: Tief-Obsidian -> Nachtblau -> Cyan -> Eis-Weiss
+  // Cyan-Ice-Reactor Thermal: Tief-Obsidian -> Nachtblau -> Cyan -> Eis-Weiss
   mera: buildLut([
     [0.0, 3, 9, 18],
     [0.28, 10, 38, 72],
@@ -58,7 +58,7 @@ const SHADER_LUTS = {
     [0.82, 87, 232, 255],
     [1.0, 236, 252, 255],
   ]),
-  // A.M.B.E.R. Molten-Gold Thermal: Tief-Obsidian -> Rauch-Bronze -> Glut-Amber -> Champagner-Weiss
+  // Gold-Molten-Gold Thermal: Tief-Obsidian -> Rauch-Bronze -> Glut-Amber -> Champagner-Weiss
   amber: buildLut([
     [0.0, 10, 6, 3],
     [0.28, 62, 31, 8],
@@ -66,7 +66,7 @@ const SHADER_LUTS = {
     [0.82, 255, 186, 58],
     [1.0, 255, 246, 222],
   ]),
-  // Monochromes Kino-Titan-Roentgen (M.E.R.A.-Kuehl / A.M.B.E.R.-Warm ueber Theme-Varianten)
+  // Monochromes Kino-Titan-Roentgen (Cyan-Kuehl / Gold-Warm ueber Theme-Varianten)
   xray: buildLut([
     [0.0, 234, 244, 252],
     [0.32, 118, 178, 212],
@@ -599,7 +599,7 @@ export class GestureFx {
     return this._shaderCtx;
   }
 
-  /** Live-Kamerabild durch eine Farbtabelle (M.E.R.A.-Cyan / A.M.B.E.R.-Gold) auf die ganze Flaeche. */
+  /** Live-Kamerabild durch eine Farbtabelle (Cyan / Gold) auf die ganze Flaeche. */
   _drawLutVideo(ctx, video, w, h, lut, blueprint = false) {
     const shW = 240;
     const shH = Math.max(96, Math.round(shW * (h / Math.max(1, w))));

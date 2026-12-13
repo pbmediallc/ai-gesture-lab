@@ -9,7 +9,7 @@
 @font-face{font-family:'Noto Sans Runic';font-weight:400;font-display:swap;src:url(../assets/fonts/noto-sans-runic.woff2) format('woff2')}
 
 body{
-  /* M.E.R.A. Cyan */
+  /* Cyan */
   --rx-rgb:87,240,255;
   --rx-hi-rgb:169,247,255;
   --sig-green-rgb:33,208,122;
@@ -17,7 +17,7 @@ body{
   --text-dim:#9fb0bd;
 }
 body.theme-gold{
-  /* A.M.B.E.R. Gold */
+  /* Gold */
   --rx-rgb:255,181,46;
   --rx-hi-rgb:255,226,152;
   --panel-bg:#17110a;

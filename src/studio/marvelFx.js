@@ -21,9 +21,9 @@ export const MASK_ZONES = Object.freeze([
 
 export const PORTAL_SHADERS = Object.freeze([
   { id: "marvel", label: "MARVEL PORTAL", hint: "IRON MAN / DOOM IM AUSSCHNITT" },
-  { id: "theme", label: "THERMAL · THEME", hint: "M.E.R.A. CYAN / A.M.B.E.R. GOLD" },
-  { id: "mera", label: "M.E.R.A. CYAN", hint: "STARK REAKTOR-EISBLAU" },
-  { id: "amber", label: "A.M.B.E.R. GOLD", hint: "FLÜSSIG-GOLD & OBSIDIAN" },
+  { id: "theme", label: "THERMAL · THEME", hint: "CYAN / GOLD" },
+  { id: "mera", label: "EIS-CYAN", hint: "STARK REAKTOR-EISBLAU" },
+  { id: "amber", label: "FLÜSSIG-GOLD", hint: "FLÜSSIG-GOLD & OBSIDIAN" },
   { id: "xray", label: "STARK RÖNTGEN", hint: "MONOCHROM TITAN-SCAN" },
   { id: "blueprint", label: "HOLO-KANTEN", hint: "CAD-VEKTOR IM THEME-TON" },
   { id: "doom", label: "DOOM SMARAGD", hint: "LATVERIA-METALLGRÜN" },
@@ -120,9 +120,9 @@ function buildLut(stops) {
   return lut;
 }
 
-// ── 100 % M.E.R.A. & A.M.B.E.R. abgestimmte Farbtabellen (KEIN billiges Regenbogen-/Neon-RGB!) ──
+// ── 100 % Cyan-& Gold-abgestimmte Farbtabellen (KEIN billiges Regenbogen-/Neon-RGB!) ──
 const SHADER_LUTS = {
-  // M.E.R.A. Ice-Reactor Thermal: Tief-Obsidian -> Nachtblau -> Stark-Cyan -> Eis-Weiss
+  // Cyan-Ice-Reactor Thermal: Tief-Obsidian -> Nachtblau -> Stark-Cyan -> Eis-Weiss
   mera: buildLut([
     [0.0, 3, 9, 18],
     [0.28, 10, 38, 72],
@@ -130,7 +130,7 @@ const SHADER_LUTS = {
     [0.82, 87, 232, 255],
     [1.0, 236, 252, 255],
   ]),
-  // A.M.B.E.R. Molten-Gold Thermal: Tief-Obsidian -> Rauch-Bronze -> Glut-Amber -> Champagner-Weiss
+  // Gold-Molten-Gold Thermal: Tief-Obsidian -> Rauch-Bronze -> Glut-Amber -> Champagner-Weiss
   amber: buildLut([
     [0.0, 10, 6, 3],
     [0.28, 62, 31, 8],
@@ -138,7 +138,7 @@ const SHADER_LUTS = {
     [0.82, 255, 186, 58],
     [1.0, 255, 246, 222],
   ]),
-  // Monochromes Kino-Titan-Roentgen (M.E.R.A.-Kuehl / A.M.B.E.R.-Warm ueber Theme-Varianten)
+  // Monochromes Kino-Titan-Roentgen (Cyan-Kuehl / Gold-Warm ueber Theme-Varianten)
   xray: buildLut([
     [0.0, 234, 244, 252],
     [0.32, 118, 178, 212],
@@ -271,7 +271,7 @@ export class GraspMarvelFx {
 
   /**
    * Die Iron-Man-Welt im Hand-Fenster (laeuft INNERHALB des Fenster-Clips):
-   * Live-Bild als Hologramm im Theme-Ton (M.E.R.A.-Cyan / A.M.B.E.R.-Gold) + Waben-Raster.
+   * Live-Bild als Hologramm im Theme-Ton (Cyan / Gold) + Waben-Raster.
    * Doom hat eine eigene Szene aus dem Originalbild: _drawDoomFilm.
    */
   _drawPortalWelt(ctx, b, video, w, h, baseId, facePose, now, opts = {}) {
@@ -737,7 +737,7 @@ export class GraspMarvelFx {
           });
         }
       }
-      // Hauchfeine Kino-Scanlines im aktiven M.E.R.A.- / A.M.B.E.R.- / Doom-Ton
+      // Hauchfeine Kino-Scanlines im aktiven Cyan-/ Gold-/ Doom-Ton
       if (glowEdge) {
         const isDoom = maskMode.startsWith("doom");
         ctx.fillStyle = isDoom ? "rgba(64, 232, 136, 0.045)" : `rgba(${rxRgb}, 0.045)`;
@@ -758,8 +758,8 @@ export class GraspMarvelFx {
         ctx.restore();
       }
     } else {
-      // M.E.R.A. / A.M.B.E.R. / Doom / Röntgen / Holo-Kanten Per-Pixel Optik-Shader (0 RGB-Kitsch!)
-      const themeTone = opts.themeTone || "blue"; // "blue" (M.E.R.A.) | "gold" (A.M.B.E.R.) | "green"
+      // Cyan-/ Gold-/ Doom / Röntgen / Holo-Kanten Per-Pixel Optik-Shader (0 RGB-Kitsch!)
+      const themeTone = opts.themeTone || "blue"; // "blue" (Cyan-) | "gold" (Gold-) | "green"
       const resolvedLutKey =
         shader === "theme" || shader === "blueprint"
           ? (themeTone === "gold" ? "amber" : themeTone === "green" ? "doom" : "mera")
@@ -783,7 +783,7 @@ export class GraspMarvelFx {
 
     ctx.restore();
 
-    // 2. Praeziser M.E.R.A.- / A.M.B.E.R.- / Doom-Portal-Rahmen + Eck-Markierungen
+    // 2. Praeziser Cyan-/ Gold-/ Doom-Portal-Rahmen + Eck-Markierungen
     ctx.save();
     buildPath();
     const edgeRgb =
@@ -824,7 +824,7 @@ export class GraspMarvelFx {
     ctx.restore();
   }
 
-  /** Live-Kamerabild durch eine Farbtabelle (M.E.R.A.-Cyan / A.M.B.E.R.-Gold / Latveria-Smaragd) auf die ganze Flaeche. */
+  /** Live-Kamerabild durch eine Farbtabelle (Cyan / Gold / Latveria-Smaragd) auf die ganze Flaeche. */
   _drawLutVideo(ctx, video, w, h, lut, blueprint = false) {
     const shW = 240;
     const shH = Math.max(96, Math.round(shW * (h / Math.max(1, w))));
@@ -1395,7 +1395,7 @@ export class GraspMarvelFx {
   }
 
   /**
-   * Authentisches Marvel-Innenhelm-HUD (Iron Man J.A.R.V.I.S. / M.E.R.A. oder Dr. Doom Arcanum).
+   * Authentisches Marvel-Innenhelm-HUD (Iron Man J.A.R.V.I.S. / Cyan-oder Dr. Doom Arcanum).
    * Reagiert live auf echte Kopf-Drehung (Yaw/Roll/Pitch)!
    */
   drawHelmetHud(ctx, w, h, maskMode, facePose, now, opts = {}) {
@@ -1454,7 +1454,7 @@ export class GraspMarvelFx {
     ctx.fillText(
       isDoom
         ? `LATVERIA ARCANUM · HDG ${String(heading).padStart(3, "0")}° · RUNEN AKTIV`
-        : `MARK 85 · ${isGold ? "A.M.B.E.R." : "M.E.R.A."} HUD · HDG ${String(heading).padStart(3, "0")}° · POWER 98%`,
+        : `MARK 85 · ${isGold ? "GOLD" : "CYAN"} HUD · HDG ${String(heading).padStart(3, "0")}° · POWER 98%`,
       w * 0.5,
       compassY - 8
     );
